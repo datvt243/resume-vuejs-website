@@ -8,7 +8,7 @@
 
 import type { Response } from '@/types/api.type'
 import { ref, watch } from 'vue'
-import { handleBase } from '@/services/base'
+import { handleBase, loadErrorKind } from '@/services/base'
 import { useHelper } from '@/composables/useHelper'
 import { t } from '@/i18n'
 
@@ -57,12 +57,12 @@ export const useVisitStats = () => {
     const interval = ref<VisitStatsInterval>('day')
     const stats = ref<VisitStats | null>(null)
     // a failed load must not read as zero views (pages show an error + retry)
-    const loadError = ref(false)
+    const loadError = ref<false | ReturnType<typeof loadErrorKind>>(false)
     const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Ho_Chi_Minh'
 
     async function getData() {
         let loaded = false
-        await handleBase(
+        const failure = await handleBase(
             {
                 method: 'get',
                 url: 'candidate/visits/stats',
@@ -74,7 +74,7 @@ export const useVisitStats = () => {
                 loaded = true
             },
         )
-        loadError.value = !loaded
+        loadError.value = loaded ? false : loadErrorKind(failure)
     }
 
     watch(interval, getData, { immediate: true })

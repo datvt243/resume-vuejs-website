@@ -8,12 +8,39 @@ import { toValue } from 'vue'
 import { authStore } from '@/stores/auth'
 import { subURL } from '@/config/api.config'
 import { _axios, TOKEN_ERROR_CODES, errorCodeOf } from '@/services/axios'
+import { t } from '@/i18n'
 
+/** codes whose message the API localizes for the user — any other (5xx, unknown, none) gets `error.server` */
+const USER_MESSAGE_CODES = [
+    'NETWORK_ERROR',
+    'BAD_REQUEST',
+    'VALIDATION_ERROR',
+    'NOT_FOUND',
+    'ROUTE_NOT_FOUND',
+    'CONFLICT',
+    'MALFORMED_JSON',
+    'PAYLOAD_TOO_LARGE',
+    'FILE_INVALID_TYPE',
+    'RATE_LIMITED',
+    'UNAUTHORIZED',
+    ...TOKEN_ERROR_CODES,
+    'INVALID_CREDENTIALS',
+    'EMAIL_EXISTS',
+    'FORBIDDEN',
+    'INSUFFICIENT_PERMISSIONS',
+    'CSRF_TOKEN_INVALID',
+]
+
+/** a failed load's `loadError`: no response blames the network, anything else the server */
+export const loadErrorKind = (err?: Parameters<typeof errorCodeOf>[0]) => (errorCodeOf(err) === 'NETWORK_ERROR' ? 'network' : 'server')
+export const loadErrorDescription = (kind: unknown) => t(kind === 'network' ? 'error.loadListDescription' : 'error.server')
+
+/** resolves to the error body when the request failed, undefined on success */
 export const handleBase = async (axiosOptions, props, callback) => {
     /**
      *
      */
-    await handleFrameFetch(axiosOptions, props, callback, async (axiosOptions, toast, callback) => {
+    return await handleFrameFetch(axiosOptions, props, callback, async (axiosOptions, toast, callback) => {
         const { method, url, data = null, params = null, customURL = null } = axiosOptions
 
         const _props = (() => {
@@ -28,16 +55,23 @@ export const handleBase = async (axiosOptions, props, callback) => {
 
         // `toastError` lets a silent fetch (toast: null) still report a failure
         const __helper = _helper({ toast, toastError: props.toastError ?? toast, onError: props.onError })
+        let failure
         await _axios(_props)
             .then(res => {
                 // some endpoints answer 2xx with success:false (API-STANDARD C1)
-                if (res?.success === false) return __helper.error(res)
+                if (res?.success === false) {
+                    failure = res
+                    return __helper.error(res)
+                }
                 callback?.(res)
                 __helper.success(res)
             })
             .catch(err => {
+                // an empty proxy body ('') must still read as a failure
+                failure = err || { success: false }
                 __helper.error(err)
             })
+        return failure
     })
 }
 
@@ -54,7 +88,7 @@ const handleFrameFetch = async (axiosOptions, props, callback, action) => {
      *
      */
     try {
-        await action?.(axiosOptions, toast, callback)
+        return await action?.(axiosOptions, toast, callback)
     } finally {
         /**
          * spinner hide
@@ -77,7 +111,9 @@ const _helper = props => {
             // a caller that shows the error itself (e.g. under a form field) returns true to skip the toast
             if (onError?.(err)) return
             // read both the new `error` envelope and the legacy flat body (API-STANDARD C6)
-            const message = err?.error?.message ?? err?.message ?? ''
+            const serverMessage = err?.error?.message ?? err?.message ?? ''
+            // raw 5xx / unknown-code text is untranslated backend detail, never shown as-is
+            const message = USER_MESSAGE_CODES.includes(errorCodeOf(err)) && serverMessage ? serverMessage : t('error.server')
             const errors = err?.error?.details ?? err?.errors ?? {}
 
             /**

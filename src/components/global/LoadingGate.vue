@@ -7,14 +7,15 @@
 import { computed, defineProps, defineEmits } from 'vue'
 import { useHelper } from '@/composables/useHelper'
 import { t } from '@/i18n'
+import { loadErrorDescription } from '@/services/base'
 
 const props = defineProps({
     // list: card of skeleton rows, slot rendered only after loading
     // form: field skeleton, slot stays mounted (v-show) — VeeForm only picks up `document`
     //       through a non-immediate watcher, so remounting it after the data landed would leave it blank
     variant: { type: String, default: 'list' },
-    // list: the load failed — show an error with a retry instead of the empty-state slot
-    error: { type: Boolean, default: false },
+    // list: the load failed (`loadError`: 'network' | 'server') — show an error with a retry instead of the empty-state slot
+    error: { type: [Boolean, String], default: false },
 })
 const emit = defineEmits(['retry'])
 
@@ -45,7 +46,7 @@ const busy = computed(() => !!loading?.value?.isLoading)
             </div>
         </div>
         <div v-else-if="props.error" role="alert">
-            <NoData icon="fa-solid fa-triangle-exclamation" :title="t('error.loadList')" :description="t('error.loadListDescription')">
+            <NoData icon="fa-solid fa-triangle-exclamation" :title="t('error.loadList')" :description="loadErrorDescription(props.error)">
                 <Button icon="fa-solid fa-rotate-right" :text="t('common.retry')" @click="emit('retry')" />
             </NoData>
         </div>

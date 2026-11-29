@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { ref } from 'vue'
 import { mount } from '@vue/test-utils'
 import LoadingGate from './LoadingGate.vue'
+import { t } from '@/i18n'
 
 function mountGate(spinner: unknown, props: Record<string, unknown> = {}) {
     return mount(LoadingGate, {
@@ -52,5 +53,21 @@ describe('LoadingGate', () => {
         expect(wrapper.find('.empty').exists()).toBe(false)
         await wrapper.find('button').trigger('click')
         expect(wrapper.emitted('retry')).toHaveLength(1)
+    })
+
+    // only a no-response failure tells the user to check their network
+    it.each([
+        ['network', 'error.loadListDescription'],
+        ['server', 'error.server'],
+        [true, 'error.server'],
+    ])('describes a %s failure with %s', (error, key) => {
+        const wrapper = mount(LoadingGate, {
+            props: { error },
+            global: {
+                provide: { spinner: ref({ isLoading: false }), toast: null },
+                stubs: { NoData: { props: ['description'], template: '<p class="desc">{{ description }}</p>' }, Button: true },
+            },
+        })
+        expect(wrapper.find('.desc').text()).toBe(t(key))
     })
 })

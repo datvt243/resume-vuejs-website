@@ -15,7 +15,7 @@ const reloadStats = vi.fn()
 const confirmDelete = vi.fn()
 vi.mock('@/lib/swal.lib', () => ({ confirmDelete: (opts: unknown) => confirmDelete(opts) }))
 const handleBase = vi.fn()
-vi.mock('@/services/base', () => ({ handleBase: (...args: unknown[]) => handleBase(...args) }))
+vi.mock('@/services/base', async importOriginal => ({ ...(await importOriginal()), handleBase: (...args: unknown[]) => handleBase(...args) }))
 vi.mock('@/composables/useVisitStats', () => ({
     useVisitStats: () => ({ interval, stats, loadError, getData: reloadStats }),
 }))

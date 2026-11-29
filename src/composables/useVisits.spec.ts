@@ -6,7 +6,8 @@ import { useVisits } from './useVisits'
 import { candidateStore } from '@/stores/candidate'
 
 const handleBaseMock = vi.fn()
-vi.mock('@/services/base', () => ({
+vi.mock('@/services/base', async importOriginal => ({
+    ...(await importOriginal()),
     handleBase: (...args: unknown[]) => handleBaseMock(...args),
 }))
 
@@ -72,7 +73,7 @@ describe('useVisits', () => {
         handleBaseMock.mockImplementationOnce(async () => {})
         const result = withUseVisits()
         await flushPromises()
-        expect((candidateStore().getCandidate as any).visitsLoadError).toBe(true)
+        expect((candidateStore().getCandidate as any).visitsLoadError).toBe('server')
 
         handleBaseMock.mockImplementationOnce(async (_opt, _props, cb) => cb({ success: true, message: '', data: [] }))
         await result.getData()

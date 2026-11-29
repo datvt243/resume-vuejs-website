@@ -19,6 +19,7 @@ import { useCvTheme } from '@/composables/useCvTheme'
 import { useCvLang, LANG_OPTIONS } from '@/composables/useCvLang'
 import { useActiveProfile } from '@/composables/useActiveProfile'
 import { useDownloadCv, withLangSuffix } from '@/composables/useDownloadCv'
+import { useProfileCompletion } from '@/composables/useProfileCompletion'
 import CvResumeLayout from '@/components/cv/CvResumeLayout.vue'
 import { toJsonResume } from '@/utilities/jsonResume'
 import { pageBreaks, PX_PER_MM } from '@/utilities/pageBreaks'
@@ -36,6 +37,10 @@ const { projects } = useCandidate({ field: 'projects' })
 const { awards } = useCandidate({ field: 'awards' })
 const { certificates } = useCandidate({ field: 'certificates' })
 const { references } = useCandidate({ field: 'references' })
+
+// a mostly empty CV gets a notice listing what to fill in (same completion as Home)
+const { percent, missingSections, loaded } = useProfileCompletion({ fetch: false })
+const showEmptyNotice = computed(() => loaded.value && percent.value < 30)
 
 // Issue #116: filter the exported/printed sections to the active
 // profile's selected subset — done CLIENT-SIDE (all sections are already
@@ -174,6 +179,16 @@ onUnmounted(() => {
                 </select>
             </div>
         </div>
+    </div>
+
+    <div v-if="showEmptyNotice" class="cv-empty-notice no-print mb-6 rounded-md bg-warning-subtle p-4">
+        <p class="m-0 text-sm font-semibold text-fg">{{ t('preview.emptyTitle') }}</p>
+        <p class="m-0 mt-1 text-sm text-fg-2">{{ t('preview.emptyDescription') }}</p>
+        <ul class="m-0 mt-2 list-none space-y-1 p-0">
+            <li v-for="section in missingSections" :key="section.to">
+                <RouterLink :to="section.to" class="text-sm text-accent no-underline hover:text-accent-hover hover:underline">{{ t(section.label) }}</RouterLink>
+            </li>
+        </ul>
     </div>
 
     <div ref="viewport" class="cv-sheet-viewport" :style="scale < 1 ? { height: `${sheetHeight * scale}px` } : null">

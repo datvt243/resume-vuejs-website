@@ -10,6 +10,7 @@ import generalInformationModel from '@/models/generalInformation.model'
 const handleBaseMock = vi.fn()
 vi.mock('@/services/base', () => ({
     handleBase: (...args: unknown[]) => handleBaseMock(...args),
+    loadErrorKind: () => 'network',
 }))
 
 vi.mock('@/composables/useHelper', () => ({
@@ -108,6 +109,31 @@ describe('useProfileCompletion', () => {
             await flushPromises()
             expect(result.sections.value.find(s => s.label === 'nav.generalInformation')?.complete).toBe(false)
         }
+    })
+
+    it('is loaded only once the candidate and every fetched section are in the store, never after a failed load (#531)', async () => {
+        const { result } = withUseProfileCompletion()
+        await flushPromises()
+        expect(result.loaded.value).toBe(false) // candidate itself not fetched yet
+        candidateStore().setCandidate({ _id: 'c1' })
+        expect(result.loaded.value).toBe(true)
+
+        setActivePinia(createPinia())
+        handleBaseMock.mockImplementation(async () => ({ code: 'NETWORK' }))
+        candidateStore().setCandidate({ _id: 'c1' })
+        const failed = withUseProfileCompletion().result
+        await flushPromises()
+        expect(failed.loaded.value).toBe(false)
+    })
+
+    it('fetch: false requests nothing and reads the sections the page loaded into the store (#531)', async () => {
+        candidateStore().setCandidateByField({ educations: [{ _id: '1' }] })
+        let result!: ReturnType<typeof useProfileCompletion>
+        mount(defineComponent({ setup: () => ((result = useProfileCompletion({ fetch: false })), () => h('div')) }))
+        await flushPromises()
+
+        expect(handleBaseMock).not.toHaveBeenCalled()
+        expect(result.sections.value.find(s => s.label === 'nav.education')?.complete).toBe(true)
     })
 
     it('treats a list section as complete once it has at least 1 record, regardless of that record\'s own fields', async () => {

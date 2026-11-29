@@ -46,20 +46,28 @@ function isFilled(value: any): boolean {
     return true
 }
 
-export const useProfileCompletion = () => {
-    const candidate = candidateStore()
+// list sections: store field, API collection, label, route
+const LIST_SECTIONS = [
+    ['educations', 'education', 'nav.education', '/dashboard/education'],
+    ['experiences', 'experience', 'nav.experience', '/dashboard/experience'],
+    ['projects', 'project', 'nav.project', '/dashboard/project'],
+    ['awards', 'award', 'nav.award', '/dashboard/award'],
+    ['certificates', 'certificate', 'nav.certificate', '/dashboard/certificate'],
+    ['references', 'reference', 'nav.reference', '/dashboard/reference'],
+] as const
 
-    // Fetch (nếu chưa cache) từng section danh sách — cùng cách
-    // PagePreview.vue đã làm cho 7 section, đảm bảo % tính đúng ngay cả
-    // khi user chưa từng ghé qua trang con đó trong phiên này.
-    const { educations } = useCandidate({ field: 'educations', collection: 'education' })
-    const { experiences } = useCandidate({ field: 'experiences' })
-    const { projects } = useCandidate({ field: 'projects' })
-    const { awards } = useCandidate({ field: 'awards' })
-    const { certificates } = useCandidate({ field: 'certificates' })
-    const { references } = useCandidate({ field: 'references' })
-    // PageHome reads the general-information document (status, position, skills, languages) from the store
-    useCandidate({ field: 'generalInformation', collection: 'general-information' })
+/** `fetch: false` for a page that already loads every section itself (PagePreview), so nothing is requested twice. */
+export const useProfileCompletion = ({ fetch = true } = {}) => {
+    const candidate = candidateStore()
+    const stored = (field: string) => (candidate.getCandidate as any)?.[field]
+
+    // Fetch (nếu chưa cache) từng section danh sách, đảm bảo % tính đúng
+    // ngay cả khi user chưa từng ghé qua trang con đó trong phiên này.
+    if (fetch) {
+        LIST_SECTIONS.forEach(([field, collection]) => useCandidate({ field, collection }))
+        // PageHome reads the general-information document (status, position, skills, languages) from the store
+        useCandidate({ field: 'generalInformation', collection: 'general-information' })
+    }
 
     function objectSection(label: string, to: string, model: modelItem[], data: Record<string, any>) {
         const requiredFields = model.filter(isRequiredField)
@@ -77,15 +85,13 @@ export const useProfileCompletion = () => {
         // skills + languages live on the general-information document
         listSection('nav.skills', '/dashboard/skills', ['mainSkills', 'familiarSkills', 'professionalSkills', 'personalSkills'].flatMap(k => candidate.getGeneralInformation?.[k] || [])),
         listSection('nav.languages', '/dashboard/languages', candidate.getGeneralInformation?.foreignLanguages),
-        listSection('nav.education', '/dashboard/education', educations.value),
-        listSection('nav.experience', '/dashboard/experience', experiences.value),
-        listSection('nav.project', '/dashboard/project', projects.value),
-        listSection('nav.award', '/dashboard/award', awards.value),
-        listSection('nav.certificate', '/dashboard/certificate', certificates.value),
-        listSection('nav.reference', '/dashboard/reference', references.value),
+        ...LIST_SECTIONS.map(([field, , label, to]) => listSection(label, to, stored(field))),
     ])
 
     const missingSections = computed(() => sections.value.filter(s => !s.complete))
+
+    // a store field is set only by a successful fetch — before that (or after a failed load) empty lists don't mean "missing"
+    const loaded = computed(() => !!candidate.getId && ['generalInformation', ...LIST_SECTIONS.map(([field]) => field)].every(f => stored(f) != null))
 
     const percent = computed(() => {
         const total = sections.value.length
@@ -94,5 +100,5 @@ export const useProfileCompletion = () => {
         return Math.round((complete / total) * 100)
     })
 
-    return { percent, sections, missingSections }
+    return { percent, sections, missingSections, loaded }
 }

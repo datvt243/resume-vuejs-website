@@ -362,3 +362,5 @@
 | `issue-527-536-skills-page-ux` | SEALED | 2026-11-26 — #527 (empty main/familiar picker has no way forward) + #536 (label the Thêm buttons, drop duplicate tab heading, label the group input, real empty states on Skills/Languages). Branch `fix/issue-527-536-skills-page-ux`. Evidence: `evidence/implementer/2026-11-26/issue-527-536-skills-page-ux-plan.md` |
 
 | `issue-525-home-general-info-fetch` | SEALED | 2026-11-28 — #525: `useProfileCompletion` now fetches `general-information` so `/` shows real status/position/salary/completion on a fresh load. Branch `fix/issue-525-dashboard-shows-wrong`. Evidence: `evidence/implementer/2026-11-28/issue-525-home-general-info-fetch-plan.md` |
+
+| `issue-526-share-qr-code` | SEALED | 2026-11-29 — #526: QrCode watch uses flush:'post' so the canvas paints when the link arrives after an empty mount; PNG/SVG downloads now contain the QR. Branch `fix/issue-526-share-qr-code`. Evidence: `evidence/verifier/2026-11-29/issue-526-share-qr-code-seal.md` |

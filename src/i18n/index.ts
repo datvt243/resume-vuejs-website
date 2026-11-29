@@ -595,6 +595,8 @@ const vi = {
         cvTheme: 'Giao diện CV',
         cvLanguage: 'Ngôn ngữ CV',
         pageN: 'Trang {n}',
+        emptyTitle: 'CV của bạn gần như còn trống',
+        emptyDescription: 'Điền thêm các mục sau trước khi xuất CV:',
     },
     publicResume: {
         loading: 'Đang tải hồ sơ…',
@@ -1197,6 +1199,8 @@ const en: typeof vi = {
         cvTheme: 'CV theme',
         cvLanguage: 'CV language',
         pageN: 'Page {n}',
+        emptyTitle: 'Your CV is mostly empty',
+        emptyDescription: 'Fill in these sections before exporting your CV:',
     },
     publicResume: {
         loading: 'Loading profile…',

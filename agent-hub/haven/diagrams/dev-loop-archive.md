@@ -364,3 +364,5 @@
 | `issue-525-home-general-info-fetch` | SEALED | 2026-11-28 — #525: `useProfileCompletion` now fetches `general-information` so `/` shows real status/position/salary/completion on a fresh load. Branch `fix/issue-525-dashboard-shows-wrong`. Evidence: `evidence/implementer/2026-11-28/issue-525-home-general-info-fetch-plan.md` |
 
 | `issue-526-share-qr-code` | SEALED | 2026-11-29 — #526: QrCode watch uses flush:'post' so the canvas paints when the link arrives after an empty mount; PNG/SVG downloads now contain the QR. Branch `fix/issue-526-share-qr-code`. Evidence: `evidence/verifier/2026-11-29/issue-526-share-qr-code-seal.md` |
+
+| `issue-530-error-server-copy` | SEALED | 2026-11-29 — #530: 5xx/unknown-code toasts use `error.server` (allow-list by code), load-failure panels split network vs server copy (LoadingGate, Home, Visits). Branch `fix/issue-530-error-state-blames`. Spec: `doctrine/features/api-error-feedback.md` Behavior 7-11. Evidence: `evidence/implementer/2026-11-29/issue-530-error-server-copy-plan.md` |

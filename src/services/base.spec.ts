@@ -5,6 +5,7 @@ vi.mock('@/services/axios', async importOriginal => ({ ...(await importOriginal(
 vi.mock('@/stores/auth', () => ({ authStore: () => ({ logOut }) }))
 
 import { handleBase } from './base'
+import { t } from '@/i18n'
 
 const LEGACY = { success: false, message: 'Dữ liệu không hợp lệ', errors: { company: 'Bắt buộc' } }
 const NEW = {
@@ -26,7 +27,7 @@ describe('handleBase', () => {
     })
 
     it.each([
-        ['legacy', LEGACY],
+        ['legacy', { ...LEGACY, errorCode: 'VALIDATION_ERROR' }],
         ['new', NEW],
     ])('shows message + field errors from the %s error body', async (_, body) => {
         axiosMock.mockRejectedValue(body)
@@ -37,10 +38,40 @@ describe('handleBase', () => {
     })
 
     it('treats a 2xx body with success:false as an error', async () => {
-        axiosMock.mockResolvedValue({ success: false, message: 'Tạo thất bại', data: null })
+        axiosMock.mockResolvedValue({ success: false, error: { code: 'CONFLICT', message: 'Tạo thất bại' }, data: null })
         const { toast, callback } = await run()
         expect(callback).not.toHaveBeenCalled()
         expect(toast).toHaveBeenCalledWith({ message: 'Tạo thất bại', bg: 'danger' })
+    })
+
+    // raw 5xx / unknown-code text is untranslated, never toasted as-is
+    it.each([
+        ['a 500', { success: false, error: { code: 'INTERNAL_SERVER_ERROR', message: 'Internal Server Error' } }],
+        ['a 503', { success: false, error: { code: 'SERVICE_UNAVAILABLE', message: 'Service Unavailable' } }],
+        ['a code-less body', { success: false, message: 'Internal Server Error' }],
+        ['an unknown code', { success: false, error: { code: 'SOMETHING_NEW', message: 'Something new' } }],
+        ['a known code with no message', { success: false, error: { code: 'NOT_FOUND', message: '' } }],
+        ['a non-JSON body', '<html>502 Bad Gateway</html>'],
+        ['an empty body', ''],
+    ])('toasts error.server for %s', async (_, body) => {
+        axiosMock.mockRejectedValue(body)
+        const { toast } = await run()
+        expect(toast).toHaveBeenCalledWith({ message: t('error.server'), bg: 'danger' })
+    })
+
+    it('keeps the network message when no response came back', async () => {
+        axiosMock.mockRejectedValue({ success: false, error: { code: 'NETWORK_ERROR', message: t('error.network') } })
+        const { toast } = await run()
+        expect(toast).toHaveBeenCalledWith({ message: t('error.network'), bg: 'danger' })
+    })
+
+    it('resolves to the failure body, or undefined on success', async () => {
+        axiosMock.mockRejectedValueOnce(NEW)
+        expect(await handleBase({ method: 'get', url: 'award/' }, {}, vi.fn())).toBe(NEW)
+        axiosMock.mockRejectedValueOnce('')
+        expect(await handleBase({ method: 'get', url: 'award/' }, {}, vi.fn())).toBeTruthy()
+        axiosMock.mockResolvedValueOnce({ success: true, data: [] })
+        expect(await handleBase({ method: 'get', url: 'award/' }, {}, vi.fn())).toBeUndefined()
     })
 
     it('runs the callback and a success toast on success:true', async () => {

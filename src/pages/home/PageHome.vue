@@ -14,6 +14,7 @@ import { candidateStore } from '@/stores/candidate'
 import { useProfileCompletion } from '@/composables/useProfileCompletion'
 import { useCandidate } from '@/composables/useCandidate'
 import { useVisitStats } from '@/composables/useVisitStats'
+import { loadErrorDescription } from '@/services/base'
 import { useCvLang } from '@/composables/useCvLang'
 import { useDownloadCv } from '@/composables/useDownloadCv'
 import { buttonClass } from '@/lib/button.lib'
@@ -140,7 +141,7 @@ const btnGhost = buttonClass({ variant: 'ghost', size: 'sm' })
                         <VisitChart :series="stats.series" :interval="stats.interval" />
                     </template>
                     <div v-else-if="statsError || info?.visitsLoadError" role="alert">
-                        <NoData icon="fa-solid fa-triangle-exclamation" :title="$t('error.loadList')" :description="$t('error.loadListDescription')">
+                        <NoData icon="fa-solid fa-triangle-exclamation" :title="$t('error.loadList')" :description="loadErrorDescription(statsError || info?.visitsLoadError)">
                             <Button icon="fa-solid fa-rotate-right" :text="$t('common.retry')" @click="retryVisits" />
                         </NoData>
                     </div>

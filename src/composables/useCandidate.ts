@@ -7,7 +7,7 @@
 import type { Response } from '@/types/api.type'
 import { ref, onBeforeMount, toValue, computed } from 'vue'
 import { candidateStore } from '@/stores/candidate'
-import { handleBase } from '@/services/base'
+import { handleBase, loadErrorKind } from '@/services/base'
 import { useHelper } from '@/composables/useHelper'
 import { compareEntries, compareProjects } from '@/utilities/sectionOrder'
 
@@ -23,7 +23,7 @@ export const useCandidate = (props: Props) => {
 
     const result = ref<Result>([])
     // a failed load must not read as an empty list (LoadingGate shows an error + retry)
-    const loadError = ref(false)
+    const loadError = ref<false | ReturnType<typeof loadErrorKind>>(false)
 
     const candidateId = computed(() => candidate.getId)
     const { loading, toast } = useHelper()
@@ -43,7 +43,7 @@ export const useCandidate = (props: Props) => {
     async function getData() {
         let _data: Result = []
         let loaded = false
-        await handleBase(
+        const failure = await handleBase(
             {
                 method: 'get',
                 url: `${collection}/`,
@@ -59,7 +59,7 @@ export const useCandidate = (props: Props) => {
             },
         )
 
-        loadError.value = !loaded
+        loadError.value = loaded ? false : loadErrorKind(failure)
         result.value = sortData(_data)
         /* return _data */
     }

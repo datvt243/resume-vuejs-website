@@ -17,7 +17,7 @@
 import type { Response } from '@/types/api.type'
 import { ref, onBeforeMount } from 'vue'
 import { candidateStore } from '@/stores/candidate'
-import { handleBase } from '@/services/base'
+import { handleBase, loadErrorKind } from '@/services/base'
 import { useHelper } from '@/composables/useHelper'
 
 export const useVisits = () => {
@@ -36,7 +36,7 @@ export const useVisits = () => {
 
     async function getData() {
         let loaded = false
-        await handleBase(
+        const failure = await handleBase(
             {
                 method: 'get',
                 url: 'candidate/visits',
@@ -51,7 +51,7 @@ export const useVisits = () => {
             },
         )
         // cached next to the data so pages reading the cache can tell a failed load from 0 views
-        candidate.setCandidateByField({ visitsLoadError: !loaded })
+        candidate.setCandidateByField({ visitsLoadError: loaded ? false : loadErrorKind(failure) })
     }
 
     return { count, visits, getData }

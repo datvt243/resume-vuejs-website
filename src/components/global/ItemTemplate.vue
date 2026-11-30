@@ -54,7 +54,7 @@ const description = computed(() => sanitizeHtml(getLocalizedText(props.modelValu
             <slot name="sub"></slot>
             <div v-if="description" class="item-description post-content mt-2 line-clamp-2 break-words text-sm text-fg-2" v-html="description"></div>
         </div>
-        <div v-if="$slots.default" class="ms-auto flex shrink-0 flex-wrap items-center gap-1">
+        <div v-if="$slots.default" class="ms-auto flex max-w-full shrink-0 flex-wrap items-center gap-1">
             <slot></slot>
         </div>
     </div>

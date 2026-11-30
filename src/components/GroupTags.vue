@@ -64,9 +64,9 @@ async function removeTag(_tag, index) {
         </div>
         <ul class="tag-list">
             <li v-for="(tag, i) in tags" :key="`tag${i}`">
-                <span :class="tagClass">
+                <span :class="[tagClass, 'max-sm:h-10 max-sm:pe-0']">
                     {{ tag }}
-                    <button type="button" class="inline-flex items-center rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+                    <button type="button" class="inline-flex items-center justify-center rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent max-sm:h-10 max-sm:w-10"
                         :aria-label="t('form.removeTag', { tag })" @click="removeTag(tag, i)">
                         <FontAwesomeIcon icon="fa-solid fa-times" />
                     </button>

@@ -84,8 +84,8 @@ const statusMeta = {
   accepted: { text: 'option.applicationStatus.accepted', badge: 'bg-info-subtle text-info', dot: 'bg-info' },
   rejected: { text: 'option.applicationStatus.rejected', badge: 'bg-danger-subtle text-danger', dot: 'bg-danger' },
 }
-const linkBtn = buttonClass({ variant: 'ghost', iconOnly: true })
-const viewBtn = buttonClass({ variant: 'ghost', iconOnly: true, action: 'view' })
+const linkBtn = buttonClass({ variant: 'ghost', iconOnly: true, touch: true })
+const viewBtn = buttonClass({ variant: 'ghost', iconOnly: true, action: 'view', touch: true })
 function getStatusMeta(status) {
   return statusMeta[status] || statusMeta.applied
 }

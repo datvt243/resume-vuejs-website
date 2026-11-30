@@ -263,16 +263,19 @@ const personalSkillFields = [
                                     <h3 class="m-0 text-md font-semibold text-fg">{{ group.name ?? $t('generalInfo.ungrouped') }}</h3>
                                     <template v-if="group.name">
                                         <Button :text="$t('generalInfo.addSkill')" icon="fa-solid fa-plus" action="add" type="ghost" size="sm" :aria-label="$t('generalInfo.addSkillToGroup', { name: group.name })" @click="addToGroup(group.name, add)" />
-                                        <Button icon="fa-solid fa-square-pen" type="ghost" action="update" size="sm" class="ms-auto" :aria-label="$t('generalInfo.renameGroup', { name: group.name })" @click="renameGroup(group)" />
-                                        <Button icon="fa-solid fa-trash" type="ghost" action="delete" size="sm" :aria-label="$t('generalInfo.deleteGroup', { name: group.name })" @click="deleteGroup(group)" />
+                                        <!-- rename + delete wrap as a pair; 12px apart below sm (DESIGN.md §8) -->
+                                        <span class="ms-auto flex items-center gap-2 max-sm:gap-3">
+                                            <Button icon="fa-solid fa-square-pen" type="ghost" action="update" size="sm" touch :aria-label="$t('generalInfo.renameGroup', { name: group.name })" @click="renameGroup(group)" />
+                                            <Button icon="fa-solid fa-trash" type="ghost" action="delete" size="sm" touch :aria-label="$t('generalInfo.deleteGroup', { name: group.name })" @click="deleteGroup(group)" />
+                                        </span>
                                     </template>
                                 </div>
                                 <ul class="m-0 flex list-none flex-wrap gap-2 p-0">
                                     <li v-for="skill in group.skills" :key="skill.index">
-                                        <span class="inline-flex h-7 items-center gap-1.5 rounded-sm bg-surface-2 px-2.5 text-sm">
+                                        <span class="inline-flex h-7 items-center gap-1.5 rounded-sm bg-surface-2 px-2.5 text-sm max-sm:h-10">
                                             <button
                                                 type="button"
-                                                class="rounded-sm font-medium text-fg hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+                                                class="rounded-sm font-medium text-fg hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent max-sm:h-10"
                                                 :aria-label="$t('generalInfo.editSkill', { name: skill.name })"
                                                 @click="edit(skill.index)"
                                             >
@@ -281,7 +284,7 @@ const personalSkillFields = [
                                             <span v-if="skill.exp" class="text-fg-3">· {{ $t('generalInfo.skillYearsShort', { n: skill.exp }) }}</span>
                                             <button
                                                 type="button"
-                                                class="inline-flex items-center rounded-sm text-fg-3 hover:text-danger focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+                                                class="inline-flex items-center justify-center rounded-sm text-fg-3 hover:text-danger focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent max-sm:-me-2.5 max-sm:h-10 max-sm:w-10"
                                                 :aria-label="$t('generalInfo.deleteSkill', { name: skill.name })"
                                                 @click="remove(skill.index)"
                                             >

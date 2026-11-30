@@ -368,3 +368,4 @@
 | `issue-530-error-server-copy` | SEALED | 2026-11-29 — #530: 5xx/unknown-code toasts use `error.server` (allow-list by code), load-failure panels split network vs server copy (LoadingGate, Home, Visits). Branch `fix/issue-530-error-state-blames`. Spec: `doctrine/features/api-error-feedback.md` Behavior 7-11. Evidence: `evidence/implementer/2026-11-29/issue-530-error-server-copy-plan.md` |
 
 | `issue-531-preview-empty-notice` | SEALED | #531 — Preview shows a notice listing missing sections when completion < 30% (`features/cv-preview-export.md` Behavior 38–43). Branch `feature/issue-531-preview-guide-users`. Evidence: `evidence/implementer/2026-11-29/issue-531-preview-empty-notice-plan.md` |
+| `issue-532-mobile-touch-targets` | SEALED | 2026-11-30 — #532, branch `feature/issue-532-mobile-row-action`. sealed_pending_verifier → `evidence/implementer/2026-11-30/issue-532-mobile-touch-targets-plan.md` |

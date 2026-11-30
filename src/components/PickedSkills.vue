@@ -65,11 +65,11 @@ async function submit() {
 
         <ul v-if="modelValue.length" class="m-0 flex list-none flex-wrap gap-2 p-0">
             <li v-for="skill in modelValue" :key="skill.name">
-                <span class="inline-flex h-7 items-center gap-1.5 rounded-sm bg-surface-2 px-2.5 text-sm">
+                <span class="inline-flex h-7 items-center gap-1.5 rounded-sm bg-surface-2 px-2.5 text-sm max-sm:h-10">
                     <span class="font-medium text-fg">{{ skill.name }}</span>
                     <button
                         type="button"
-                        class="inline-flex items-center rounded-sm text-fg-3 hover:text-danger focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+                        class="inline-flex items-center justify-center rounded-sm text-fg-3 hover:text-danger focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent max-sm:-me-2.5 max-sm:h-10 max-sm:w-10"
                         :aria-label="$t('generalInfo.deleteSkill', { name: skill.name })"
                         @click="save(modelValue.filter(s => s.name !== skill.name))"
                     >

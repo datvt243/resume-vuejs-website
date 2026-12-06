@@ -14,12 +14,12 @@ import { useDocument } from '@/composables/useDocument'
 import { useCandidate } from '@/composables/useCandidate'
 import { candidateStore } from '@/stores/candidate'
 import { t, withParams } from '@/i18n'
+import { requiredMsg } from '@/types/model.type'
 import { confirmDelete, requireGeneralInformation } from '@/lib/swal.lib'
 import { buttonClass } from '@/lib/button.lib'
 import Swal from 'sweetalert2'
 import { groupSkills } from '@/utilities/index'
 
-const _mesRequired = 'validation.required'
 const GROUP_INPUT_ID = 'skill-group-input'
 // the API rejects more than this many main skills
 const MAIN_SKILLS_MAX = 5
@@ -141,7 +141,7 @@ async function renameGroup(group) {
         buttonsStyling: false,
         inputValidator: input => {
             const name = input.trim()
-            if (!name) return t('validation.required')
+            if (!name) return t('validation.requiredField', { field: t('generalInfo.group') })
             if (name !== group.name && groupNames.value.includes(name)) return t('generalInfo.groupExists')
         },
     })
@@ -178,14 +178,14 @@ const professionalSkillFields = computed(() => [
         name: 'name',
         label: 'generalInfo.skill',
         type: 'text',
-        valid: yup => yup.string().trim().max(100, withParams('validation.maxChars', { max: 100 })).required(_mesRequired),
+        valid: yup => yup.string().trim().max(100, withParams('validation.maxChars', { max: 100 })).required(requiredMsg('generalInfo.skill')),
         default: '',
     },
     {
         name: 'exp',
         label: 'generalInfo.skillYears',
         type: 'number',
-        valid: yup => yup.number().typeError('validation.number').positive('validation.positive').required(_mesRequired),
+        valid: yup => yup.number().typeError('validation.number').positive('validation.positive').required(requiredMsg('generalInfo.skillYears')),
         default: '',
     },
     {
@@ -193,7 +193,7 @@ const professionalSkillFields = computed(() => [
         label: 'generalInfo.group',
         type: 'select',
         options: groupNames.value.map(i => ({ value: i, text: i })),
-        valid: yup => yup.string().required(_mesRequired),
+        valid: yup => yup.string().required(requiredMsg('generalInfo.group', true)),
         default: presetGroup.value,
     },
 ])
@@ -203,7 +203,7 @@ const personalSkillFields = [
         name: 'name',
         label: 'generalInfo.skill',
         type: 'text',
-        valid: yup => yup.string().trim().max(100, withParams('validation.maxChars', { max: 100 })).required(_mesRequired),
+        valid: yup => yup.string().trim().max(100, withParams('validation.maxChars', { max: 100 })).required(requiredMsg('generalInfo.skill')),
         default: '',
     },
 ]

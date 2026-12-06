@@ -6,12 +6,11 @@
 
 import type { modelItem } from '@/types/model.type.ts'
 import { withParams } from '@/i18n'
-import { defaultCheckboxBoolean, withEnglish } from '@/types/model.type'
+import { defaultCheckboxBoolean, withEnglish, requiredMsg } from '@/types/model.type'
 /* import { formatDateToInput } from '@/utilities/index' */
 
-const _mesRequired = 'validation.required'
 // an empty currency input is '' → treat it as missing so required() reports it, not typeError
-const salary = (yup: any) => yup.number().transform((v: number, raw: unknown) => (raw === '' ? undefined : v)).typeError('validation.number').integer('validation.integer').positive('validation.salaryPositive').required(_mesRequired)
+const salary = (yup: any, label: string) => yup.number().transform((v: number, raw: unknown) => (raw === '' ? undefined : v)).typeError('validation.number').integer('validation.integer').positive('validation.salaryPositive').required(requiredMsg(label))
 
 const MODEL: modelItem[] = [
     {
@@ -26,14 +25,14 @@ const MODEL: modelItem[] = [
         name: 'positionDesired',
         label: 'field.positionDesired',
         type: 'text',
-        valid: yup => yup.string().max(100, withParams('validation.maxChars', { max: 100 })).trim().required(_mesRequired),
+        valid: yup => yup.string().max(100, withParams('validation.maxChars', { max: 100 })).trim().required(requiredMsg('field.positionDesired')),
         default: '',
     },
     ...withEnglish({
         name: 'career',
         label: 'field.career',
         type: 'text',
-        valid: yup => yup.string().trim().required(_mesRequired),
+        valid: yup => yup.string().trim().required(requiredMsg('field.career')),
         default: '',
     }),
     {
@@ -50,7 +49,7 @@ const MODEL: modelItem[] = [
             { text: 'option.level.ceo', value: 'ceo' },
         ],
         default: 'staff',
-        valid: yup => yup.string().max(50, withParams('validation.maxChars', { max: 50 })).trim().required(_mesRequired),
+        valid: yup => yup.string().max(50, withParams('validation.maxChars', { max: 50 })).trim().required(requiredMsg('field.levelCurrent', true)),
         col: 'col-md-6',
     },
     {
@@ -67,7 +66,7 @@ const MODEL: modelItem[] = [
             { text: 'option.level.ceo', value: 'ceo' },
         ],
         default: 'staff',
-        valid: yup => yup.string().max(50, withParams('validation.maxChars', { max: 50 })).trim().required(_mesRequired),
+        valid: yup => yup.string().max(50, withParams('validation.maxChars', { max: 50 })).trim().required(requiredMsg('field.levelDesired', true)),
         col: 'col-md-6',
     },
     {
@@ -82,7 +81,7 @@ const MODEL: modelItem[] = [
             { text: 'option.degree.doctorateDegree', value: 'doctorateDegree' },
         ],
         default: 'bachelorDegree',
-        valid: yup => yup.string().trim().max(50, withParams('validation.maxChars', { max: 50 })).required(_mesRequired),
+        valid: yup => yup.string().trim().max(50, withParams('validation.maxChars', { max: 50 })).required(requiredMsg('field.educationLevel', true)),
         col: 'col-md-6',
     },
     {
@@ -96,7 +95,7 @@ const MODEL: modelItem[] = [
                 .typeError('validation.number')
                 .integer('validation.integer')
                 .min(0, 'validation.yearsOfExperienceMin')
-                .required(_mesRequired),
+                .required(requiredMsg('field.yearsOfExperience')),
         default: '',
         col: 'col-md-6',
     },
@@ -104,7 +103,7 @@ const MODEL: modelItem[] = [
         name: 'salaryDesiredFrom',
         label: 'field.salaryDesiredFrom',
         type: 'currency',
-        valid: yup => salary(yup),
+        valid: yup => salary(yup, 'field.salaryDesiredFrom'),
         default: '',
         col: 'col-md-6',
     },
@@ -112,7 +111,7 @@ const MODEL: modelItem[] = [
         name: 'salaryDesiredTo',
         label: 'field.salaryDesiredTo',
         type: 'currency',
-        valid: yup => salary(yup).test('salaryRange', 'validation.salaryRange', (to: number, ctx: any) => !(to < Number(ctx.parent.salaryDesiredFrom))),
+        valid: yup => salary(yup, 'field.salaryDesiredTo').test('salaryRange', 'validation.salaryRange', (to: number, ctx: any) => !(to < Number(ctx.parent.salaryDesiredFrom))),
         default: '',
         col: 'col-md-6',
     },
@@ -130,7 +129,7 @@ const MODEL: modelItem[] = [
             { value: 'remote', text: 'option.workForm.remote' },
             { value: 'consultant', text: 'option.workForm.consultant' },
         ],
-        valid: yup => yup.string().required(_mesRequired),
+        valid: yup => yup.string().required(requiredMsg('field.workForm', true)),
         default: 'fulltime',
     },
     {
@@ -138,7 +137,7 @@ const MODEL: modelItem[] = [
         label: 'field.workLocation',
         type: 'text',
         default: '',
-        valid: yup => yup.string().min(3, withParams('validation.minChars', { min: 3 })).max(100, withParams('validation.maxChars', { max: 100 })).required(_mesRequired),
+        valid: yup => yup.string().min(3, withParams('validation.minChars', { min: 3 })).max(100, withParams('validation.maxChars', { max: 100 })).required(requiredMsg('field.workLocation')),
     },
     ...withEnglish({
         name: 'careerGoal',

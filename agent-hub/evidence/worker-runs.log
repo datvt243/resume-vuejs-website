@@ -28,7 +28,7 @@
 2026-11-25T12:32:08Z role=verifier outcome=REOPEN node=issue-407-preview-a4-sheet rerun=none spawn=fresh hub_bytes_before=102994 hub_bytes_after=103286
 2026-11-25T12:40:36Z role=verifier outcome=SEAL node=issue-407-preview-a4-sheet rerun=none spawn=resumed hub_bytes_before=102994 hub_bytes_after=102998
 2026-11-25T12:57:35Z role=verifier outcome=SEAL node=issue-516-export-json-skills-languages rerun=none spawn=fresh hub_bytes_before=102998 hub_bytes_after=103192
-2026-11-25T13:11:44Z role=verifier outcome=SEAL node=issue-423-application-accepted-status rerun=none spawn=fresh hub_bytes_before=103016 hub_bytes_after=  103040
+2026-11-25T13:11:44Z role=verifier outcome=SEAL node=issue-423-application-accepted-status rerun=none spawn=fresh hub_bytes_before=103016 hub_bytes_after=103040
 2026-11-26T11:54:36Z role=analyst outcome=needs_input task=issue-448-owner-export-profile
 2026-11-26T11:55:46Z role=analyst outcome=spec_ready task=issue-448-owner-export-profile round=2
 2026-11-26T12:30:00Z role=verifier outcome=REOPEN node=issue-448-owner-export-profile rerun=none spawn=fresh hub_bytes_before=103040 hub_bytes_after=103376
@@ -41,5 +41,7 @@
 2026-11-29T11:16:56Z role=verifier outcome=SEAL node=issue-531-preview-empty-notice rerun=none spawn=fresh hub_bytes_before=103018 hub_bytes_after=103034
 2026-11-30T13:57:46Z role=verifier outcome=SEAL node=issue-532-mobile-touch-targets rerun=none spawn=fresh hub_bytes_before=103034 hub_bytes_after=103040
 2026-12-06T02:32:23Z role=verifier outcome=SEAL node=issue-528-form-submit rerun=none spawn=fresh hub_bytes_before=103198 hub_bytes_after=103180
-2026-12-06T03:22:13Z role=verifier outcome=SEAL node=issue-529-login-inline-error rerun=none spawn=fresh hub_bytes_before=103180 hub_bytes_after=  103176
+2026-12-06T03:22:13Z role=verifier outcome=SEAL node=issue-529-login-inline-error rerun=none spawn=fresh hub_bytes_before=103180 hub_bytes_after=103176
 2026-12-06T04:30:59Z role=verifier outcome=SEAL node=issue-533-page-title-focus rerun=none spawn=fresh hub_bytes_before=103176 hub_bytes_after=103172
+2026-12-06T04:49:56Z role=verifier outcome=REOPEN node=issue-534-ui-copy-consistency rerun=none spawn=fresh hub_bytes_before=103172 hub_bytes_after=103529
+2026-12-06T04:52:06Z role=verifier outcome=SEAL node=issue-534-ui-copy-consistency rerun=none spawn=resumed hub_bytes_before=103172 hub_bytes_after=103142

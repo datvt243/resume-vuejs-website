@@ -34,6 +34,7 @@
 | Mobile touch targets: list row actions + chip remove | mobile-touch-targets.md | verified | shared UI / `src/components/global/ItemActions.vue`, `src/pages/dashboard/PageSkills.vue`, `src/components/PickedSkills.vue`, `src/components/GroupTags.vue`, `src/pages/dashboard/PageApplication.vue` | #532 |
 | Form submit: Enter submits, Save always enabled, focus first error (VeeForm) | form-submit.md | verified | shared forms / `src/components/veevalidate/VeeForm.vue`, `src/pages/auth/PageLogin.vue`, `DESIGN.md` §4.3 | #528 |
 | Per-route tab title + focus page heading on navigation | page-title-focus.md | verified — verified by evidence/verifier/2026-12-06/issue-533-page-title-focus-seal.md | shell / `src/routers/index.ts`, `src/components/global/Heading.vue`, `src/pages/home/PageHome.vue`, `src/pages/public/PagePublicResume.vue`, `src/pages/notFound/NotFound.vue`, `index.html` | #533 |
+| UI copy: field-specific required errors, one name per action | ui-copy-consistency.md | verified — verified by evidence/verifier/2026-12-06/issue-534-ui-copy-consistency-seal.md | shared copy / `src/types/model.type.ts`, `src/models/*.model.ts`, `src/components/Modal.vue`, `src/components/PickedSkills.vue`, `src/pages/dashboard/PagePreview.vue`, `src/pages/dashboard/PageAtsCheck.vue`, `src/pages/dashboard/PageApplication.vue`, `src/pages/_layouts/Header.vue`, `src/pages/home/PageHome.vue` | #534 |
 
 ## Doc format — `doctrine/features/<slug>.md`
 ~~~markdown

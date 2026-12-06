@@ -28,7 +28,9 @@ interface Options {
     text: string
 }
 
-const _mesRequired = 'validation.required'
+/** Required message naming the field; select-like fields (select, date, radio, file) ask to "choose" instead of "enter". */
+export const requiredMsg = (field?: string, select = false) =>
+    field ? withParams(select ? 'validation.selectRequiredField' : 'validation.requiredField', { field }) : select ? 'validation.selectRequired' : 'validation.required'
 
 interface Part {
     name: string
@@ -73,14 +75,14 @@ export const defaultDescription = function (props: Part): modelItem {
         name: props.name,
         label: props.label,
         type: 'ckediter',
-        valid: yup => yup.string().trim().required(_mesRequired),
+        valid: yup => yup.string().trim().required(requiredMsg(props.label)),
         col: props?.col || 'col-md-12',
         convertTo: 'truncate',
         default: '',
     }
     const { required = false } = props
     if (required) {
-        result.valid = yup => yup.string().trim().required(_mesRequired)
+        result.valid = yup => yup.string().trim().required(requiredMsg(props.label))
     } else {
         result.valid = yup => yup.string().trim()
     }
@@ -124,7 +126,7 @@ export const defaultDate = function (props: Part): modelItem {
         name: props.name,
         label: props.label,
         type: 'date',
-        valid: yup => yup.number().required(_mesRequired),
+        valid: yup => yup.number().required(requiredMsg(props.label, true)),
         default: +new Date('1990-01-01'),
         col: props?.col || 'col-md-12',
     }
@@ -145,7 +147,7 @@ export const defaultDateStartEnd = function (isMonthPicker = false): modelItem[]
             name: 'startDate',
             label: _startLabel,
             type: 'date',
-            valid: yup => yup.number().required(_mesRequired),
+            valid: yup => yup.number().required(requiredMsg(_startLabel, true)),
             col: 'col-md-6',
             convertTo: 'date',
             default: +new Date(),
@@ -155,7 +157,7 @@ export const defaultDateStartEnd = function (isMonthPicker = false): modelItem[]
             name: 'endDate',
             label: _endLabel,
             type: 'date',
-            valid: yup => yup.number().required(_mesRequired).min(yup.ref('startDate'), 'validation.endAfterStart'),
+            valid: yup => yup.number().required(requiredMsg(_endLabel, true)).min(yup.ref('startDate'), 'validation.endAfterStart'),
             col: 'col-md-6',
             convertTo: 'date',
             default: +_defaultEndDate,
@@ -194,7 +196,7 @@ export const defaultPhone = function (props: Part): modelItem {
                     excludeEmptyString: true,
                     message: 'validation.phoneInvalid',
                 })
-                .required(_mesRequired),
+                .required(requiredMsg(props.label)),
         default: '',
         col: 'col-md-12',
     }

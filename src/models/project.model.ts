@@ -6,9 +6,7 @@
 
 import type { modelItem } from '@/types/model.type.ts'
 import { withParams } from '@/i18n'
-import { defaultId, defaultDateStartEnd, defaultDescription, defaultLink, defaultCheckboxBoolean, withEnglish } from '@/types/model.type'
-
-const _mesRequired = 'validation.required'
+import { defaultId, defaultDateStartEnd, defaultDescription, defaultLink, defaultCheckboxBoolean, withEnglish, requiredMsg } from '@/types/model.type'
 
 export const PROJECT_TYPES = ['company', 'personal']
 
@@ -19,7 +17,8 @@ const MODEL: modelItem[] = [
         label: 'field.projectType',
         type: 'select',
         options: PROJECT_TYPES.map(value => ({ value, text: `option.projectType.${value}` })),
-        valid: yup => yup.string().oneOf(PROJECT_TYPES).required(_mesRequired),
+        // '' passes oneOf so required() reports it with the field name
+        valid: yup => yup.string().oneOf([...PROJECT_TYPES, '']).required(requiredMsg('field.projectType', true)),
         default: 'personal',
         col: 'col-md-6',
     },
@@ -33,7 +32,7 @@ const MODEL: modelItem[] = [
             yup
                 .string()
                 .nullable()
-                .when('type', { is: 'company', then: (s: any) => s.required(_mesRequired) }),
+                .when('type', { is: 'company', then: (s: any) => s.required(requiredMsg('field.linkedExperience', true)) }),
         default: '',
         col: 'col-md-6',
         showIf: (values: Record<string, any>) => values.type === 'company',
@@ -42,21 +41,21 @@ const MODEL: modelItem[] = [
         name: 'name',
         label: 'field.projectName',
         type: 'text',
-        valid: yup => yup.string().max(50, withParams('validation.maxChars', { max: 50 })).required(_mesRequired),
+        valid: yup => yup.string().max(50, withParams('validation.maxChars', { max: 50 })).required(requiredMsg('field.projectName')),
         default: '',
     },
     {
         name: 'position',
         label: 'field.position',
         type: 'text',
-        valid: yup => yup.string().max(100, withParams('validation.maxChars', { max: 100 })).required(_mesRequired),
+        valid: yup => yup.string().max(100, withParams('validation.maxChars', { max: 100 })).required(requiredMsg('field.position')),
         default: '',
     },
     {
         name: 'technology',
         label: 'field.technology',
         type: 'text',
-        valid: yup => yup.string().required(_mesRequired),
+        valid: yup => yup.string().required(requiredMsg('field.technology')),
         default: '',
     },
 
@@ -80,7 +79,7 @@ const MODEL: modelItem[] = [
     {
         name: 'images',
         label: 'Hình ảnh',
-        valid: yup => yup.string().required(_mesRequired),
+        valid: yup => yup.string().required(requiredMsg('Hình ảnh', true)),
         type: 'file',
         col: 'col-md-12',
         default: '',

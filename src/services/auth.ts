@@ -63,7 +63,10 @@ export const handleLogin = async (values, props) => {
         router?.push(target)
     } catch (err) {
         authStore().setTokens()
-        toast?.({ message: apiErrorMessage(err, t('error.loginFailed')), bg: 'danger' })
+        const message = apiErrorMessage(err, t('error.loginFailed'))
+        toast?.({ message, bg: 'danger' })
+        // the page keeps it inline; the toast is gone after a few seconds
+        return message
     } finally {
         /**
          * spinner hide

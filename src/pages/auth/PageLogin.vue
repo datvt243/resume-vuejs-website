@@ -1,3 +1,9 @@
+<script>
+import { ref } from 'vue'
+// module scope: a failure after the tokens are set (candidate load) swaps the layout, which remounts this page mid-request
+const loginError = ref('')
+</script>
+
 <script setup>
 /**
  * Author: Đạt Võ - https://github.com/datvt243
@@ -44,7 +50,8 @@ const formFields = [
 ]
 
 async function _handleLogin(values) {
-    await handleLogin(values, { loading: refSpinner, toast: refToast, router })
+    loginError.value = ''
+    loginError.value = await handleLogin(values, { loading: refSpinner, toast: refToast, router })
 }
 </script>
 
@@ -53,6 +60,7 @@ async function _handleLogin(values) {
         <div class="w-full max-w-md rounded-md border border-line bg-surface p-6">
             <Heading :level="1" :text="$t('auth.loginTitle')" />
             <VeeForm :fields="formFields" :submit-fn="_handleLogin" :submit-text="$t('auth.loginTitle')">
+                <p v-if="loginError" class="mb-3 text-sm text-danger" role="alert">{{ loginError }}</p>
                 <template #button>
                     <RouterLink to="/forgot-password" class="ms-auto self-center whitespace-nowrap text-sm">{{ $t('auth.forgotPasswordLink') }}</RouterLink>
                 </template>

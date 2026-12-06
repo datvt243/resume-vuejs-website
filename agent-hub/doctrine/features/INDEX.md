@@ -10,7 +10,7 @@
 
 | Feature | Doc | Status | Area / anchors | Issues |
 |---|---|---|---|---|
-| Sign in, register, sign out, route guard | auth-login.md | verified — confirmed by operator 2026-11-07, see `evidence/analyst/2026-11-07/auth-login-spec.md` | auth / `src/pages/auth/PageLogin.vue`, `PageRegister.vue`, `src/services/auth.ts`, `src/stores/auth.ts`, `src/routers/index.ts` | #422, #424, #425, #426, #427, #428 |
+| Sign in, register, sign out, route guard | auth-login.md | verified — confirmed by operator 2026-11-07, see `evidence/analyst/2026-11-07/auth-login-spec.md` | auth / `src/pages/auth/PageLogin.vue`, `PageRegister.vue`, `src/services/auth.ts`, `src/stores/auth.ts`, `src/routers/index.ts` | #422, #424, #425, #426, #427, #428, #528, #529 |
 | Forgot / reset password | auth-password-reset.md | verified — confirmed by operator 2026-11-07, see `evidence/analyst/2026-11-07/auth-password-reset-spec.md` | auth / `src/pages/auth/PageForgotPassword.vue`, `PageResetPassword.vue` | #61, #422, #429, #430 |
 | Home overview | home-overview.md | verified — confirmed by operator 2026-11-07, see `evidence/analyst/2026-11-07/home-overview-spec.md`; Behavior #4 (#440) verified by `evidence/verifier/2026-11-24/issue-440-cv-skills-languages-seal.md` | home / `src/pages/home/PageHome.vue`, `src/composables/useProfileCompletion.ts` | #59, #403, #440, #455 |
 | Public resume share link | public-resume.md | verified — confirmed by operator 2026-11-07, see `evidence/analyst/2026-11-07/public-resume-spec.md` | public / `src/pages/public/PagePublicResume.vue`, `src/components/cv/CvResumeLayout.vue` | #56, #116, #117, #119, #182, #440, #442, #453, datvt243/resume-nodejs-api#399, datvt243/resume-nodejs-api#413 |

@@ -2,7 +2,8 @@
 
 - Status: verified — confirmed by operator 2026-11-07, see `evidence/analyst/2026-11-07/auth-login-spec.md`
 - Source: backfill from code
-- Issues: #422, #424, #425, #426, #427, #428, #459, #528
+- Last verified: cc8f831
+- Issues: #422, #424, #425, #426, #427, #428, #459, #528, #529
 - Anchors: `src/pages/auth/PageLogin.vue`, `src/pages/auth/PageRegister.vue`, `src/services/auth.ts`, `src/stores/auth.ts`, `src/services/axios.ts`, `src/routers/index.ts`, `src/composables/useAuthRedirect.ts`, `src/pages/_layouts/Header.vue`
 
 ## Goal
@@ -25,6 +26,7 @@ Every dashboard page is reachable only while signed in.
 13. Log out: calls `POST api/v1/auth/logout` with the access token and body `{ refreshToken }` so the API can revoke both (best effort — local state is cleared even if it fails), removes `user` from `localStorage`, clears tokens and the candidate store, and navigates to `/login`.
 14. `/login` shows a "No account? Register" link to `/register`; `/register` shows an "Already have an account? Log in" link to `/login` (vi + en, via i18n).
 15. A `redirect` value is safe only when it is a string that starts with exactly one `/` (not `//`, not `/\`) — i.e. a path inside this app. Anything else (missing, empty, `https://evil.com`, `//evil.com`, `/\evil.com`, `javascript:...`, an array from a repeated `?redirect=`) is ignored and login goes to `/dashboard/information`.
+16. (#529) When a login attempt fails (any failure that reaches #5: wrong credentials, rate limit, API unreachable, or the candidate load right after a successful login), the form also shows the same reason as the toast in an inline message with `role="alert"`, in `text-danger`, between the fields and the submit button. It stays until the next attempt actually sends a request (a submit that passes field validation); typing, an invalid submit or a language switch do not clear it. The toast still shows as before. No new i18n key: the text is the API's message, else `error.loginFailed`.
 
 ## Acceptance criteria
 - `npx vitest run src/stores/auth.spec.ts` passes (store: tokens, `isAuthenticated`, logOut).
@@ -39,10 +41,15 @@ Every dashboard page is reachable only while signed in.
 - Opening `#/login`: no checkbox in the form; the tab-only note is visible; the link to `#/register` navigates there. Opening `#/register`: the link to `#/login` navigates there. Switching to EN changes both texts.
 - `grep -rn rememberMe src` returns nothing.
 - `npm run build` and `npm run lint` pass.
+- (#529) `npx vitest run src/services/auth.spec.ts` covers: a failed `handleLogin` hands the page the same message it toasts (API reason, else `t('error.loginFailed')`); a successful one hands none.
+- (#529) A `PageLogin` spec (mount, `handleLogin` mocked to fail with `{ error: { code: 'INVALID_CREDENTIALS', message: 'Email or password is incorrect' } }`): after submit, `[role="alert"]` text is `Email or password is incorrect` and it sits before `[data-submit]` in the DOM; a second submit clears it while its request is pending; with no failure there is no `[role="alert"]`.
+- (#529) Live on `#/login` with a QA account and a wrong password: the red toast shows and, after it disappears (>4s), the inline message under the password field still reads the API's reason.
 - After login, `sessionStorage.refreshToken` is set and `localStorage` holds no token.
 
 ## Edge cases
-- Wrong password → red toast with the API's reason; tokens cleared; stays on `/login`.
+- Wrong password → red toast with the API's reason, plus the same reason inline (#16); tokens cleared; stays on `/login`.
+- Language switched after a failure → the inline message stays in the language it arrived in (it is the API's text); the next attempt replaces it.
+- Two failures in a row with the same message → the alert is cleared at the second request and set again, so screen readers announce it again.
 - API unreachable → rejected body is `{ error: { code: 'NETWORK_ERROR', message: <network text> } }`; login shows that message.
 - Private mode with blocked `sessionStorage` → the session lasts until reload.
 - Refresh token rejected → signed out, `/login`.
@@ -55,6 +62,8 @@ Every dashboard page is reachable only while signed in.
 ## Out of scope
 - Carrying the target through a forced sign-out (refresh failure / `useAuthRedirect` watch) or through the `/register` → `/login` trip: only the route guard adds `redirect` (#428 as written).
 - Password reset (see `auth-password-reset.md`).
+- Inline error on register / forgot / reset password pages (#529 is login only).
+- Marking the email/password fields invalid (`border-danger`, `setFieldError`) on a failed login — the reason is not tied to one field.
 - Changing email/password or deleting the account (see `account-settings.md`).
 - Cookie-based auth — deliberately not used (the API is a different site; third-party cookies are blocked).
 
@@ -78,3 +87,4 @@ Every dashboard page is reachable only while signed in.
 | 2026-11-22 | Behavior #4, #10, #15: guard passes `?redirect=`, login returns to a safe internal target | #428 (operator answer to open question 7) | - |
 | 2026-11-22 | Behavior #6: a signed-in user on `/login` follows a safe `?redirect=` (was always Information); removed from Out of scope. A bare `/` visit returns to Home after login (`redirect=/`) | #428, operator (implementer pass, review finding: Information flashed before the target) | `issue-428-430-auth-redirects` |
 | 2026-12-06 | Behavior #3: Enter submits login; button stays enabled, invalid submit focuses first error (shared VeeForm behavior, `form-submit.md`) | #528 | - |
+| 2026-12-06 | Behavior #16: failed login reason also shown inline (`role="alert"`) above the submit button until the next attempt | #529 | - |

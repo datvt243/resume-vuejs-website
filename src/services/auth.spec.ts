@@ -27,6 +27,11 @@ describe('handleLogin errors', () => {
         expect(await login()).toEqual({ message, bg: 'danger' })
     })
 
+    it('returns the toasted reason so the page can keep it inline', async () => {
+        axiosMock.mockRejectedValue({ success: false, error: { code: 'INVALID_CREDENTIALS', message: 'Email or password is incorrect' } })
+        expect(await handleLogin({ email: 'a@b.c', password: 'x' }, { toast: vi.fn() })).toBe('Email or password is incorrect')
+    })
+
     it('falls back to the generic message for a non-API error', async () => {
         axiosMock.mockRejectedValue(new TypeError('Cannot read properties of undefined'))
         expect(await login()).toEqual({ message: t('error.loginFailed'), bg: 'danger' })
@@ -45,7 +50,7 @@ describe('handleLogin success', () => {
                 return { data: {} }
             })
 
-        await handleLogin({ email: 'b@b.c', password: 'x' }, { toast: vi.fn() })
+        expect(await handleLogin({ email: 'b@b.c', password: 'x' }, { toast: vi.fn() })).toBeUndefined()
 
         expect(userSetBeforeCandidate).toBe(true)
         expect(setUserMock).toHaveBeenCalledWith({ email: 'b@b.c' })

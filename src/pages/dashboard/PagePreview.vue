@@ -160,7 +160,7 @@ onUnmounted(() => {
     <div class="no-print mb-6">
         <Heading :level="1" :text="t('preview.title')">
             <Button :text="t('preview.exportJson')" icon="fa-solid fa-download" @click="handleExportJsonResume()" />
-            <Button :text="t('preview.exportPdf')" icon="fa-solid fa-download" type="primary" @click="handlePrint()" />
+            <Button :text="t('preview.exportPdf')" icon="fa-solid fa-print" type="primary" @click="handlePrint()" />
         </Heading>
         <div class="flex flex-wrap items-end gap-4 rounded-md border border-line bg-surface p-4">
             <div>

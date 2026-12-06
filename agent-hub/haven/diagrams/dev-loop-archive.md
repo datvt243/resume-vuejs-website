@@ -372,3 +372,5 @@
 | `issue-528-form-submit` | SEALED | 2026-12-06 — VeeForm real submit (Enter, Save always enabled, focus first error). Branch `feature/issue-528-forms-enter-doesn-t`. Evidence: `evidence/implementer/2026-12-06/issue-528-form-submit-plan.md` |
 | `issue-529-login-inline-error` | SEALED | 2026-12-06 — failed login reason kept inline (`role="alert"`) above the submit button. Branch `feature/issue-529-login-show-the`. Evidence: `evidence/implementer/2026-12-06/issue-529-login-inline-error-plan.md` |
 | `issue-533-page-title-focus` | SEALED | #533 per-route document title + focus page h1 on navigation. Branch `feature/issue-533-set-a-document`. Spec: `doctrine/features/page-title-focus.md`. Evidence: `evidence/implementer/2026-12-06/issue-533-page-title-focus-plan.md` |
+
+| `issue-534-ui-copy-consistency` | SEALED | #534 field-specific required errors + one name per action (Tải CV / In CV / Xem trước CV, picker Hủy + primary Lưu). Branch `feature/issue-534-copy-field-specific`. Spec: `doctrine/features/ui-copy-consistency.md`. Evidence: `evidence/implementer/2026-12-06/issue-534-ui-copy-consistency-plan.md` |

@@ -10,6 +10,7 @@ describe('experience model', () => {
     it('lets a career break skip company/position but requires a known type', async () => {
         expect(await schema.isValid({ ...base, isCareerBreak: true, careerBreakType: 'travel', company: '', position: '' })).toBe(true)
         expect(await schema.isValid({ ...base, isCareerBreak: true, careerBreakType: '' })).toBe(false)
+        await expect(schema.validateAt('careerBreakType', { ...base, isCareerBreak: true, careerBreakType: '' })).rejects.toThrow('validation.selectRequiredField')
         expect(await schema.isValid({ ...base, isCareerBreak: true, careerBreakType: 'vacation' })).toBe(false)
     })
 

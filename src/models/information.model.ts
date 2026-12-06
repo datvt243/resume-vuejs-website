@@ -6,9 +6,7 @@
 
 import type { modelItem } from '@/types/model.type.ts'
 import { withParams } from '@/i18n'
-import { defaultId, defaultDescription, defaultDate, defaultPhone, withEnglish } from '@/types/model.type'
-
-const _mesRequired = 'validation.required'
+import { defaultId, defaultDescription, defaultDate, defaultPhone, withEnglish, requiredMsg } from '@/types/model.type'
 
 const modalDefault: modelItem[] = [
     defaultId,
@@ -17,7 +15,7 @@ const modalDefault: modelItem[] = [
         label: 'field.familyName',
         type: 'text',
         autocomplete: 'family-name',
-        valid: yup => yup.string().min(0).max(15, withParams('validation.maxChars', { max: 15 })).required(_mesRequired),
+        valid: yup => yup.string().min(0).max(15, withParams('validation.maxChars', { max: 15 })).required(requiredMsg('field.familyName')),
         default: '',
         col: 'col-md-6',
     },
@@ -26,7 +24,7 @@ const modalDefault: modelItem[] = [
         label: 'field.givenName',
         type: 'text',
         autocomplete: 'given-name',
-        valid: yup => yup.string().min(0).max(35, withParams('validation.maxChars', { max: 35 })).required(_mesRequired),
+        valid: yup => yup.string().min(0).max(35, withParams('validation.maxChars', { max: 35 })).required(requiredMsg('field.givenName')),
         default: '',
         col: 'col-md-6',
     },
@@ -38,7 +36,7 @@ const modalDefault: modelItem[] = [
             { value: 0, text: 'option.gender.female' },
             { value: 1, text: 'option.gender.male' },
         ],
-        valid: yup => yup.string().required(_mesRequired),
+        valid: yup => yup.string().required(requiredMsg('field.gender', true)),
         default: 0,
         col: 'col-md-6',
     },
@@ -50,7 +48,7 @@ const modalDefault: modelItem[] = [
             { value: 0, text: 'option.marital.single' },
             { value: 1, text: 'option.marital.married' },
         ],
-        valid: yup => yup.string().required(_mesRequired),
+        valid: yup => yup.string().required(requiredMsg('field.marital', true)),
         default: 0,
         col: 'col-md-6',
     },
@@ -60,7 +58,7 @@ const modalDefault: modelItem[] = [
         label: 'field.address',
         type: 'text',
         autocomplete: 'street-address',
-        valid: yup => yup.string().max(255, withParams('validation.maxChars', { max: 255 })).required(_mesRequired),
+        valid: yup => yup.string().max(255, withParams('validation.maxChars', { max: 255 })).required(requiredMsg('field.address')),
         default: '',
         col: 'col-md-12',
     },

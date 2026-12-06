@@ -11,6 +11,7 @@ import { provide, computed, ref } from 'vue'
 import { useCandidate } from '@/composables/useCandidate'
 import { candidateStore } from '@/stores/candidate'
 import { t, withParams } from '@/i18n'
+import { requiredMsg } from '@/types/model.type'
 import { badgeClass } from '@/lib/badge.lib'
 
 const candidate = candidateStore()
@@ -25,13 +26,12 @@ const isEditing = ref(false)
 // the store, not `generalInformation`: the edit form writes its saves back there
 const languages = computed(() => candidate.getGeneralInformation?.foreignLanguages || [])
 
-const _mesRequired = 'validation.required'
 const foreignLanguageFields = [
   {
     name: 'language',
     label: 'generalInfo.language',
     type: 'text',
-    valid: yup => yup.string().trim().max(100, withParams('validation.maxChars', { max: 100 })).required(_mesRequired),
+    valid: yup => yup.string().trim().max(100, withParams('validation.maxChars', { max: 100 })).required(requiredMsg('generalInfo.language')),
     default: '',
   },
   {
@@ -44,7 +44,7 @@ const foreignLanguageFields = [
       { value: 'advanced', text: 'option.languageLevel.advanced' },
       { value: 'expert', text: 'option.languageLevel.expert' },
     ],
-    valid: yup => yup.string().trim().max(100, withParams('validation.maxChars', { max: 100 })).required(_mesRequired),
+    valid: yup => yup.string().trim().max(100, withParams('validation.maxChars', { max: 100 })).required(requiredMsg('generalInfo.level', true)),
     default: '',
   },
 ]

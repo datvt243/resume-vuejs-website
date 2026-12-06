@@ -1,10 +1,10 @@
 # CV preview, theme, language and export (incl. Download CV)
 
-- Status: verified (Behavior 1–9) — confirmed by operator 2026-11-07, see `evidence/analyst/2026-11-07/cv-preview-export-spec.md`; Behavior 10–17 (#408, #452) verified by `evidence/verifier/2026-11-23/issue-408-452-download-overlay-menu-seal.md`; Behavior 18–23 (#440) verified by `evidence/verifier/2026-11-24/issue-440-cv-skills-languages-seal.md`; Behavior 24–31 (#407, operator answered Q16–19) verified by `evidence/verifier/2026-11-25/issue-407-preview-a4-sheet-seal.md`; Behavior 32–37 (#516 JSON Resume skills + languages) verified by `evidence/verifier/2026-11-25/issue-516-export-json-skills-languages-seal.md`
+- Status: verified (Behavior 1–9) — confirmed by operator 2026-11-07, see `evidence/analyst/2026-11-07/cv-preview-export-spec.md`; Behavior 10–17 (#408, #452) verified by `evidence/verifier/2026-11-23/issue-408-452-download-overlay-menu-seal.md`; Behavior 18–23 (#440) verified by `evidence/verifier/2026-11-24/issue-440-cv-skills-languages-seal.md`; Behavior 24–31 (#407, operator answered Q16–19) verified by `evidence/verifier/2026-11-25/issue-407-preview-a4-sheet-seal.md`; Behavior 32–37 (#516 JSON Resume skills + languages) verified by `evidence/verifier/2026-11-25/issue-516-export-json-skills-languages-seal.md`; Behavior 38–43 (#531 empty-CV notice) verified by `evidence/verifier/2026-11-29/issue-531-preview-empty-notice-seal.md`
 - Source: backfill from code
-- Last verified: 624adcb
-- Issues: #55, #116, #119, #182, #407, #408, #421, #440, #448, #451, #452, #516
-- Anchors: `src/pages/dashboard/PagePreview.vue`, `src/components/cv/CvResumeLayout.vue`, `src/composables/useCvTheme.ts`, `src/composables/useCvLang.ts`, `src/composables/useActiveProfile.ts`, `src/composables/useDownloadCv.ts`, `src/utilities/jsonResume.ts`, `src/pages/_layouts/Header.vue`, `src/pages/home/PageHome.vue`, `src/pages/dashboard/PageAtsCheck.vue`, `src/routers/index.ts`, `src/lib/swal.lib.js`
+- Last verified: fdd1ed3
+- Issues: #55, #116, #119, #182, #407, #408, #421, #440, #448, #451, #452, #516, #531
+- Anchors: `src/pages/dashboard/PagePreview.vue`, `src/components/cv/CvResumeLayout.vue`, `src/composables/useCvTheme.ts`, `src/composables/useCvLang.ts`, `src/composables/useActiveProfile.ts`, `src/composables/useDownloadCv.ts`, `src/utilities/jsonResume.ts`, `src/pages/_layouts/Header.vue`, `src/pages/home/PageHome.vue`, `src/pages/dashboard/PageAtsCheck.vue`, `src/routers/index.ts`, `src/lib/swal.lib.js`, `src/composables/useProfileCompletion.ts`
 
 ## Goal
 The candidate sees their CV exactly as others will, picks how it looks and which language it is in, and gets it as a PDF or JSON file.
@@ -19,6 +19,7 @@ The candidate sees their CV exactly as others will, picks how it looks and which
 4. "Export PDF" opens the browser print dialog (`window.print()`). While this page is open, printing hides the header, footer, sidebar and controls; leaving the page removes that print mode.
 5. "Export JSON" downloads `<computed CV file name>_VI|_EN.json` (#8 name with `.json`, suffix per #7) in JSON Resume format, built from the same filtered data, the chosen CV language and the social links.
 6. "Download CV" (header button on wider screens, and the Home CV card) downloads the server-rendered PDF: `GET api/v1/download-pdf` with the Bearer token, `template=ats` only when ATS is chosen (the Home CV card and the ATS check page offer that choice; the header button always uses Classic), `lang=en` only when the CV language is English. A second click while downloading is ignored; the button shows a spinner.
+6a. *(#448 — draft)* With a CV profile active, every Download CV entry point also sends `profile=<id>` (read at click time) — spec in `cv-profiles.md` Behavior 6–8. The Job applications per-application "Download PDF" is now also an entry point of this flow (same overlay, state and file naming; `template=ats`, the application's profile) — `cv-profiles.md` Behavior 10; this replaces the former Out-of-scope line "per-profile PDF link in Job applications — not this flow, no overlay".
 7. Downloaded file name: the server's `Content-Disposition` name if present, else the computed CV file name; then `_VI` or `_EN` is added before the extension unless the name already ends with `_vi`/`_en` (any case).
 8. Computed CV file name: the custom name from Account settings + `.pdf` if set (trimmed), else `<firstName>_<lastName>.pdf` with spaces turned into `_`, else `CV.pdf`.
 9. Download failure → red toast "could not download CV".
@@ -67,6 +68,14 @@ The candidate sees their CV exactly as others will, picks how it looks and which
 36. Not filtered by the CV profile (Behavior #21): the same `skills`/`languages` with "All profiles" or any profile.
 37. Import is unchanged: `fromJsonResume` still reads only `work`/`education` (`import-cv.md` Out of scope); `skills`/`languages` in an imported file are ignored, no error.
 
+### Empty-CV notice above the sheet (#531 — draft, operator answered Q20–23 on 2026-11-29)
+38. On `/dashboard/preview`, when the profile is "mostly empty" — `useProfileCompletion().percent < 30`, i.e. 0–2 of the 10 sections complete (Q20), a notice shows between the controls block and the A4 sheet. It is not shown when the rule is not met.
+39. The notice has a short title and one line saying the CV is mostly empty and what to fill in before exporting (new `preview.*` i18n keys in `vi` + `en`), then **every** missing section (up to 9, none cut off; no percent, no "x/10" — Q23) from `useProfileCompletion().missingSections`, same order as Home (Information, General information, Skills, Languages, Education, Experience, Project, Award, Certificate, Reference), each a `RouterLink` to its `to` with text `$t(section.label)` — the same list markup as the Home completion checklist (`PageHome.vue`). The completion number is reused from the same composable; no second completion rule.
+40. The notice is `no-print`: "Export PDF / In" never prints it, and it is not part of `#cv-print-area` (the sheet and its page-break measurement are unchanged).
+41. The notice updates live: when a section becomes complete (store changes) it leaves the list; once the rule in #38 is no longer met the notice disappears. App language switch re-translates it.
+42. Export buttons ("Xuất PDF / In", "Xuất JSON Resume") keep their current behavior and stay enabled while the notice shows (Q21) — the notice informs, it does not block.
+43. Completion counts all entries, regardless of the CV profile selected on this page (it is the same number Home shows).
+
 ## Acceptance criteria
 - `npx vitest run src/pages/dashboard/PagePreview.spec.ts` passes.
 - `npx vitest run src/composables/useDownloadCv.spec.ts` passes (`withLangSuffix`, file name, params).
@@ -96,6 +105,10 @@ The candidate sees their CV exactly as others will, picks how it looks and which
 - Every new i18n key exists in both `vi` and `en` in `src/i18n/index.ts`; `npm run lint` and `npm run build` pass. (#440 also: `npm run test` passes; `npm run typecheck` gains no errors in changed files.)
 - DESIGN.md's loading rules list the download overlay as an allowed blocking overlay next to the cold-start one.
 
+- (#531) `npx vitest run src/pages/dashboard/PagePreview.spec.ts` covers: with completion below the #38 threshold the notice renders, lists one link per missing section with `href` = the section's `to` and the translated label; at/above the threshold no notice; the notice element has class `no-print` and is outside `#cv-print-area`; the export buttons are not disabled while it shows; the notice text has no percent sign.
+- (#531) Live, `qa.empty@example.com`, `#/dashboard/preview`: the notice is visible above the sheet, its links include every section Home lists as missing for that account, clicking "Học vấn" goes to `#/dashboard/education`. `qa.full@example.com`: no notice. Playwright `browser_emulate_media` `print` on `qa.empty`: the notice is `display: none`.
+- (#531) `npm run build` green; `npm run typecheck` ≤ baseline (75) with no new error in changed files; `npm run lint` exit 0.
+
 ## Edge cases
 - `localStorage.cvTheme = 'bogus'` → Classic.
 - Active profile deleted → all entries shown.
@@ -122,12 +135,16 @@ The candidate sees their CV exactly as others will, picks how it looks and which
 - (#516) Skill/language text is exported as typed (not translated); only the fixed row labels and known levels follow the CV language.
 - (#407) Empty CV (`qa.empty@example.com`) → one blank-ish sheet, no hint.
 
+- (#531) While the sections are still loading (fresh load, nothing cached), the lists are empty and would read as missing → the notice must not flash: show it only once every section `useProfileCompletion` reads has been loaded (store field set).
+- (#531) A section whose load failed (`useCandidate` `loadError`) must not be listed as missing (convention in `useCandidate.ts`: a failed load is not an empty list) → no notice from that failure alone.
+- (#531) Information is the only complete section (typical new account: name + contact) → 10% → notice lists the other 9.
+- (#531) Profile selected that hides every entry → sheet looks empty but completion is unchanged → notice follows completion only (#43).
+
 ## Out of scope
 - Storing theme/profile on the server.
 - Attaching an uploaded CV file (Home "coming soon").
 - Stopping the PDF render on the server after Cancel (only the browser request is aborted).
 - A percentage progress bar.
-- The per-profile PDF link in Job applications (`PageApplication.vue`, a `?token=` link in a new tab) — not this flow, no overlay.
 - Export PDF (print) and Export JSON — instant, no overlay.
 - (#440) Skill/language content is not translated — names are user CV content shown as typed (no `{ vi, en }` field exists for them).
 - (#440) Editing skills/languages, reordering them, per-profile selection (`cv-skills.md`, `cv-languages.md`, `cv-profiles.md`).
@@ -138,6 +155,8 @@ The candidate sees their CV exactly as others will, picks how it looks and which
 - (#407) Real multi-sheet pagination on screen (separate sheets per page) — the preview is one sheet with break hints.
 - (#516) JSON Resume `skills[].level`, skill years, a `{ vi, en }` translation of skill/language names, importing `skills`/`languages` (`import-cv.md`), any backend change.
 - (#407) Setting `document.title` to the CV file name while printing (Chrome's default PDF name) — follow-up issue to open separately (Q19); not created by this task.
+- (#531) Disabling or warning on the Dashboard "Tải CV" (Home CV card), header and account-menu Download CV (Q22: out of scope — Home already shows the completion checklist).
+- (#531) A dismiss / "don't show again" control on the notice.
 
 ## Open questions
 1. "Export PDF" here prints the browser preview (theme + profile applied), while "Download CV" fetches a server PDF that gets no theme and no profile. The two PDFs can differ. Intended? → **Answer (operator 2026-11-07):** Intended (two kinds of export); the profile part is tracked in #448
@@ -163,6 +182,11 @@ The candidate sees their CV exactly as others will, picks how it looks and which
 18. (#407) In dark mode, is the sheet always white with light-theme colors on screen? → **Answer (operator 2026-11-25):** Yes — always white/light-theme on screen regardless of app dark mode, same as print.
 19. (#407) Set `document.title` to the computed CV file name while printing? → **Answer (operator 2026-11-25):** Out of scope for #407; recorded as a separate follow-up in Out of scope (no GitHub issue created by the analyst).
 
+20. (#531) When does the notice show? (a) `percent < 30` (0–2 of 10 sections complete — the issue's example), (b) any section missing, (c) other threshold. → **Answer (operator 2026-11-29):** (a) `percent < 30`.
+21. (#531) While the notice shows, do "Xuất PDF / In" and "Xuất JSON Resume" stay enabled (notice only), or get disabled? The issue's "Current" lists them being enabled as part of the problem, but its "Fix" only adds the notice. → **Answer (operator 2026-11-29):** Stay enabled.
+22. (#531) The Dashboard "Tải CV" (Home CV card) is named in "Current" too. In scope (e.g. a warning or disabled when mostly empty), or out of scope? → **Answer (operator 2026-11-29):** Out of scope.
+23. (#531) List every missing section (up to 9), or only the first few? Show the "x/10" or percent in the notice? → **Answer (operator 2026-11-29):** Every missing section (up to 9), as Home does; no percent / no x/10.
+
 ## Changelog
 | Date | Change | Why | Node |
 |---|---|---|---|
@@ -177,3 +201,7 @@ The candidate sees their CV exactly as others will, picks how it looks and which
 | 2026-11-25 | Behavior 24–31 (A4 sheet preview matching Export PDF, shared screen/print CSS, `@page`, page-break hints, light sheet in dark mode, mobile scale, public page untouched), draft; Q16–19 open | #407 spec, see `evidence/analyst/2026-11-25/issue-407-preview-a4-spec.md` | - |
 | 2026-11-25 | Operator answered Q16–19; Behavior 24, 25, 28 + criteria/edge cases finalized (15mm margin, keep-together with measured hints, always-light sheet), `document.title` follow-up in Out of scope; still draft until SEAL | #407, see `evidence/analyst/2026-11-25/issue-407-preview-a4-spec.md` | - |
 | 2026-11-25 | Behavior 32–37 (Export JSON `skills`/`languages`, mirroring the #440 layout rows and level labels), criteria + edge cases; draft, no open questions | #516 spec, see `evidence/analyst/2026-11-25/issue-516-export-json-skills-languages-spec.md` | - |
+| 2026-11-26 | Behavior 6a (draft): Download CV sends the active profile | #448, see `cv-profiles.md` | - |
+| 2026-11-26 | Out of scope: removed "per-profile PDF link in Job applications — not this flow"; 6a extended | #448, operator answer Q4 (a), see `cv-profiles.md` | - |
+| 2026-11-29 | Behavior 38–43 (draft): empty-CV notice above the Preview sheet, criteria, edge cases, out of scope; Q20–23 open | #531, see `evidence/analyst/2026-11-29/issue-531-preview-empty-notice-spec.md` | - |
+| 2026-11-29 | Operator answered Q20–23; Behavior 38, 39, 42 + criteria finalized; still draft until SEAL | #531, see `evidence/analyst/2026-11-29/issue-531-preview-empty-notice-spec.md` | - |

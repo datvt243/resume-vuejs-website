@@ -2,6 +2,7 @@
 
 - Status: verified — confirmed by operator 2026-11-07, see `evidence/analyst/2026-11-07/personal-information-spec.md`
 - Source: backfill from code
+- Last verified: 6cef411
 - Issues: #63, #116, #117, #119, #182, #432, #433, #434, #436
 - Anchors: `src/pages/dashboard/PageInformation.vue`, `src/models/information.model.ts`, `src/components/QrCode.vue`, `src/composables/useDocument.ts`, `src/composables/useActiveProfile.ts`
 

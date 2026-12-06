@@ -4,7 +4,8 @@ import { mount, flushPromises } from '@vue/test-utils'
 import { useVisitStats, visitStatsFrom, formatBucket } from './useVisitStats'
 
 const handleBaseMock = vi.fn()
-vi.mock('@/services/base', () => ({
+vi.mock('@/services/base', async importOriginal => ({
+    ...(await importOriginal()),
     handleBase: (...args: unknown[]) => handleBaseMock(...args),
 }))
 
@@ -90,7 +91,7 @@ describe('useVisitStats', () => {
         handleBaseMock.mockImplementationOnce(async () => {})
         const result = withUseVisitStats()
         await flushPromises()
-        expect(result.loadError.value).toBe(true)
+        expect(result.loadError.value).toBe('server')
 
         handleBaseMock.mockImplementationOnce(async (_opt, _props, cb) => cb({ success: true, message: '', data: { total: 0 } }))
         await result.getData()

@@ -56,6 +56,17 @@ describe('QrCode', () => {
         expect(toCanvas.mock.calls[1][1]).toBe('https://example.com/resume/b')
     })
 
+    it('encodes once the value arrives after an empty mount (#526)', async () => {
+        const wrapper = mountQrCode({ value: '' })
+        await wrapper.setProps({ value: 'https://example.com/resume/late' })
+        await flushPromises()
+
+        expect(wrapper.find('canvas').exists()).toBe(true)
+        expect(toCanvas).toHaveBeenCalledTimes(1)
+        expect(toCanvas.mock.calls[0][0]).toBe(wrapper.find('canvas').element)
+        expect(toCanvas.mock.calls[0][1]).toBe('https://example.com/resume/late')
+    })
+
     it('clicking "Tải SVG" asks the library to encode the current value as SVG', async () => {
         const wrapper = mountQrCode({ value: 'https://example.com/resume/vo-tan-dat' })
         await flushPromises()

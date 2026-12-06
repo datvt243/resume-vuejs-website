@@ -25,7 +25,8 @@ async function render() {
 }
 
 onMounted(render)
-watch(() => props.value, render)
+// post-flush: the canvas only exists after v-if="value" patches the DOM
+watch(() => props.value, render, { flush: 'post' })
 
 function triggerDownload(href, filename) {
     const link = document.createElement('a')

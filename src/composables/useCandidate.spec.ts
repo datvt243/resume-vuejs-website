@@ -6,7 +6,8 @@ import { useCandidate } from './useCandidate'
 import { candidateStore } from '@/stores/candidate'
 
 const handleBaseMock = vi.fn()
-vi.mock('@/services/base', () => ({
+vi.mock('@/services/base', async importOriginal => ({
+    ...(await importOriginal()),
     handleBase: (...args: unknown[]) => handleBaseMock(...args),
 }))
 
@@ -213,10 +214,15 @@ describe('useCandidate', () => {
         expect(candidateStore().getGeneralInformation).toEqual({ fullName: 'Vo Dat' })
     })
     it('flags loadError when the load fails, and clears it on a successful retry', async () => {
-        handleBaseMock.mockImplementation(async () => {})
+        // no response blames the network, any other failure the server
+        handleBaseMock.mockImplementation(async () => ({ success: false, error: { code: 'NETWORK_ERROR', message: 'x' } }))
         const { result } = withUseCandidate('educations')
         await flushPromises()
-        expect(result.loadError.value).toBe(true)
+        expect(result.loadError.value).toBe('network')
+
+        handleBaseMock.mockImplementation(async () => ({ success: false, error: { code: 'INTERNAL_SERVER_ERROR', message: 'x' } }))
+        await result.getData()
+        expect(result.loadError.value).toBe('server')
 
         handleBaseMock.mockImplementation(async (_opt, _props, cb) => cb({ success: true, message: '', data: [] }))
         await result.getData()

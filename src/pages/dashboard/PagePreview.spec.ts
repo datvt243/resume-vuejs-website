@@ -37,6 +37,7 @@ const stubs = {
     Button: { props: ['text'], emits: ['click'], template: '<button class="stub-btn" @click="$emit(\'click\')">{{ text }}</button>' },
     CvResumeLayout: true,
     FontAwesomeIcon: true,
+    RouterLink: { props: ['to'], template: '<a :href="to"><slot /></a>' },
 }
 
 describe('PagePreview — JSON Resume export', () => {
@@ -168,5 +169,55 @@ describe('PagePreview — A4 sheet', () => {
     it('has the page label in both languages', () => {
         expect(i18n.global.getLocaleMessage('vi').preview.pageN).toBe('Trang {n}')
         expect(i18n.global.getLocaleMessage('en').preview.pageN).toBe('Page {n}')
+    })
+})
+
+describe('PagePreview — mostly empty CV notice (#531)', () => {
+    const FIELDS = ['generalInformation', 'educations', 'experiences', 'projects', 'awards', 'certificates', 'references']
+
+    function mountNotice({ loaded = true } = {}) {
+        setActivePinia(createPinia())
+        candidateStore().setCandidate({ _id: 'c1', firstName: 'Đạt', lastName: 'Võ' })
+        // the page's own (mocked) loads would fill the store; completion reads the store only
+        if (loaded) candidateStore().setCandidateByField(Object.fromEntries(FIELDS.map(f => [f, lists[f]])))
+        return mount(PagePreview, { global: { stubs } })
+    }
+    afterEach(() => {
+        lists.projects = []
+    })
+    const notice = (w: ReturnType<typeof mountNotice>) => w.find('.cv-empty-notice')
+
+    it('lists every missing section as a link above the sheet, outside print, while export stays enabled', () => {
+        // fixture: only Education + Experience complete -> 20%
+        const wrapper = mountNotice()
+        const el = notice(wrapper)
+        expect(el.exists()).toBe(true)
+        expect(el.classes()).toContain('no-print')
+        expect(wrapper.find('#cv-print-area .cv-empty-notice').exists()).toBe(false)
+        expect(el.text()).not.toContain('%')
+
+        const links = el.findAll('a')
+        expect(links).toHaveLength(8)
+        expect(links[0].attributes('href')).toBe('/dashboard/information')
+        expect(links[0].text()).toBe('Thông tin cơ bản')
+        expect(links.map(a => a.attributes('href'))).not.toContain('/dashboard/education')
+
+        expect(wrapper.findAll('.stub-btn').every(b => b.attributes('disabled') === undefined)).toBe(true)
+    })
+
+    it('shows no notice at 30% completion', () => {
+        lists.projects = [{ _id: 'p' }]
+        expect(notice(mountNotice()).exists()).toBe(false)
+    })
+
+    it('shows no notice before the sections have loaded', () => {
+        expect(notice(mountNotice({ loaded: false })).exists()).toBe(false)
+    })
+
+    it('has the notice text in both languages', () => {
+        for (const lang of ['vi', 'en']) {
+            const { preview } = i18n.global.getLocaleMessage(lang) as { preview: Record<string, string> }
+            expect(preview.emptyTitle && preview.emptyDescription).toBeTruthy()
+        }
     })
 })

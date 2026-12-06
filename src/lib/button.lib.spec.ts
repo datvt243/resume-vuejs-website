@@ -23,3 +23,13 @@ describe('buttonClass — action colors', () => {
         expect(buttonClass({ variant: 'ghost', action: 'nope' })).toBe(buttonClass({ variant: 'ghost' }))
     })
 })
+
+describe('buttonClass — touch', () => {
+    it('grows to 40px below sm and keeps the desktop size', () => {
+        const square = buttonClass({ variant: 'ghost', size: 'sm', iconOnly: true, touch: true })
+        expect(square).toContain('h-7 w-7')
+        expect(square).toContain('max-sm:h-10 max-sm:w-10')
+        expect(buttonClass({ touch: true })).toContain('h-8 px-3 max-sm:h-10')
+        expect(buttonClass({ iconOnly: true })).not.toContain('max-sm:')
+    })
+})

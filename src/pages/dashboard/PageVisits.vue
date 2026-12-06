@@ -15,7 +15,7 @@ import { t, uiLocale } from '@/i18n'
 import { buttonClass } from '@/lib/button.lib'
 import { confirmDelete } from '@/lib/swal.lib'
 import { useHelper } from '@/composables/useHelper'
-import { handleBase } from '@/services/base'
+import { handleBase, loadErrorKind, loadErrorDescription } from '@/services/base'
 
 const { interval, stats, loadError: statsError, getData: reloadStats } = useVisitStats()
 // LayoutDefault's cached count (Home's stat card) — refreshed after Delete all
@@ -34,7 +34,7 @@ const tableError = ref(false)
 async function loadPage() {
     const requested = page.value
     let loaded = false
-    await handleBase({ method: 'get', url: 'candidate/visits', params: { page: requested, limit: PAGE_SIZE } }, { loading, toast: null, toastError: toast }, res => {
+    const failure = await handleBase({ method: 'get', url: 'candidate/visits', params: { page: requested, limit: PAGE_SIZE } }, { loading, toast: null, toastError: toast }, res => {
         loaded = true
         // a slower reply for a page the user already left must not overwrite the current one
         if (requested !== page.value) return
@@ -44,7 +44,7 @@ async function loadPage() {
         pageCount.value = Math.max(1, res.meta?.totalPages ?? 1)
     })
     if (requested !== page.value) return
-    tableError.value = !loaded
+    tableError.value = loaded ? false : loadErrorKind(failure)
     // the list shrank (e.g. deleted elsewhere) — move back to the last page
     if (page.value > pageCount.value) page.value = pageCount.value
 }
@@ -120,7 +120,7 @@ const pagerBtn = buttonClass({ variant: 'secondary', size: 'sm' })
     </Heading>
 
     <div v-if="loadError" role="alert">
-        <NoData icon="fa-solid fa-triangle-exclamation" :title="t('error.loadList')" :description="t('error.loadListDescription')">
+        <NoData icon="fa-solid fa-triangle-exclamation" :title="t('error.loadList')" :description="loadErrorDescription(loadError)">
             <Button icon="fa-solid fa-rotate-right" :text="t('common.retry')" @click="retry" />
         </NoData>
     </div>

@@ -37,8 +37,12 @@ const sizes = {
     lg: { box: 'h-10 px-4', square: 'h-10 w-10' },
 }
 
-export function buttonClass({ variant = 'secondary', size = 'md', iconOnly = false, action = '' } = {}) {
+// touch: grow to the 40px touch target below `sm` (DESIGN.md §8), keep `size` from `sm` up
+const touchSize = { box: 'max-sm:h-10', square: 'max-sm:h-10 max-sm:w-10' }
+
+export function buttonClass({ variant = 'secondary', size = 'md', iconOnly = false, action = '', touch = false } = {}) {
     const s = sizes[size] || sizes.md
     const color = actionTones[variant]?.[action] || variants[variant] || variants.secondary
-    return [base, color, iconOnly ? s.square : s.box].join(' ')
+    const shape = iconOnly ? 'square' : 'box'
+    return [base, color, s[shape], touch && touchSize[shape]].filter(Boolean).join(' ')
 }

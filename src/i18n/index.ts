@@ -50,6 +50,7 @@ const vi = {
         accountSettings: 'Cài đặt tài khoản',
     },
     common: {
+        pageTitle: '{page} · Resume',
         save: 'Lưu',
         retry: 'Thử lại',
         cancel: 'Hủy',
@@ -654,6 +655,7 @@ const en: typeof vi = {
         accountSettings: 'Account settings',
     },
     common: {
+        pageTitle: '{page} · Resume',
         save: 'Save',
         retry: 'Try again',
         cancel: 'Cancel',

@@ -46,6 +46,7 @@ import { resolveCvLang } from '@/composables/useCvLang'
 import CvResumeLayout from '@/components/cv/CvResumeLayout.vue'
 import { authStore } from '@/stores/auth'
 import { t } from '@/i18n'
+import { setPageTitle } from '@/routers'
 
 const route = useRoute()
 const auth = authStore()
@@ -63,6 +64,7 @@ async function load(identifier) {
     loading.value = true
     notFound.value = false
     data.value = null
+    setPageTitle()
     try {
         // Issue #116: optional `?profile=` query param (appended to the
         // copyable public link in PageInformation.vue) — the backend
@@ -82,6 +84,8 @@ async function load(identifier) {
             return
         }
         data.value = res.data
+        // same name as CvResumeLayout's h2; CV content, so not translated. Skip when the user already left (slow cold start).
+        if (route.params.slug === identifier) setPageTitle(`${res.data.firstName || ''} ${res.data.lastName || ''}`.trim() || undefined)
 
         /**
          * Ghi nhận lượt ghé thăm — fire-and-forget, không chặn hiển thị CV

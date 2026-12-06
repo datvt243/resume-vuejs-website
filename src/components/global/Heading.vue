@@ -19,7 +19,8 @@ export default {
             const isPage = Number(props.level) === 1
             const title = h(
                 isPage ? 'h1' : 'h2',
-                { class: [isPage ? 'text-lg' : 'text-md', 'm-0 font-semibold text-fg'] },
+                // tabindex -1: the router focuses the page h1 after navigation (#533), without adding it to the Tab order
+                { class: [isPage ? 'text-lg' : 'text-md', 'm-0 font-semibold text-fg'], tabindex: isPage ? -1 : undefined },
                 props.text,
             )
             const actions = slots.default?.()

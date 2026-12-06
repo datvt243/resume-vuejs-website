@@ -89,7 +89,7 @@ const btnGhost = buttonClass({ variant: 'ghost', size: 'sm' })
 </script>
 
 <template>
-    <h1 class="sr-only">{{ $t('nav.overview') }}</h1>
+    <h1 class="sr-only" tabindex="-1">{{ $t('nav.overview') }}</h1>
     <div class="space-y-6">
         <!-- Profile strip -->
         <section class="flex flex-wrap items-center gap-4 rounded-md border border-line bg-surface p-4" :aria-label="$t('nav.profile')">

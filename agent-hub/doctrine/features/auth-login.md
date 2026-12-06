@@ -2,7 +2,7 @@
 
 - Status: verified — confirmed by operator 2026-11-07, see `evidence/analyst/2026-11-07/auth-login-spec.md`
 - Source: backfill from code
-- Issues: #422, #424, #425, #426, #427, #428, #459
+- Issues: #422, #424, #425, #426, #427, #428, #459, #528
 - Anchors: `src/pages/auth/PageLogin.vue`, `src/pages/auth/PageRegister.vue`, `src/services/auth.ts`, `src/stores/auth.ts`, `src/services/axios.ts`, `src/routers/index.ts`, `src/composables/useAuthRedirect.ts`, `src/pages/_layouts/Header.vue`
 
 ## Goal
@@ -12,7 +12,7 @@ Every dashboard page is reachable only while signed in.
 ## Behavior
 1. Signed-out header shows the "Resume API" logo (links to `/login`), "Login" and "Register" links (the current one highlighted), and the dark/light toggle.
 2. `/login` shows a form: Email (required, valid email), Password (required), and a "Forgot password" link to `/forgot-password`. There is no "Remember me" checkbox. Below the fields a short note (vi + en, via i18n) says the session is kept only in this tab: closing it or opening a new tab requires signing in again.
-3. On submit, a spinner shows; the app sends `POST api/v1/auth/login` with the email and password both trimmed.
+3. Pressing Enter in the email or password field submits, same as clicking the button; the button is never disabled for invalid input (an invalid submit shows the errors and focuses the first bad field, see `form-submit.md`). On submit, a spinner shows; the app sends `POST api/v1/auth/login` with the email and password both trimmed.
 4. On success: a green toast with the API's message; the access token is kept in memory only, the refresh token in `sessionStorage` (`refreshToken`, this tab only), the user object in `localStorage` (`user`); the app then loads `GET api/v1/candidate/<email>` into the candidate store and navigates to the `redirect` query value of `/login` when it is a safe internal path (see #15), else to `/dashboard/information`.
 5. On failure: tokens are cleared and a red toast shows the API's own reason (`error.message`, else `message` when `success === false`), else the generic "login failed" text.
 6. Opening `/login` or `/register` while signed in redirects to the safe `redirect` query target (see #15), else `/dashboard/information`. This check also runs when login itself flips the session on (the layout swap remounts `PageLogin`), so login lands on the target directly, with no stop at Information.
@@ -77,3 +77,4 @@ Every dashboard page is reachable only while signed in.
 | 2026-11-22 | Behavior #2: "Remember me" removed, tab-only session note added; #14: login/register cross links | #424 (operator answers to open questions 1 and 5) | - |
 | 2026-11-22 | Behavior #4, #10, #15: guard passes `?redirect=`, login returns to a safe internal target | #428 (operator answer to open question 7) | - |
 | 2026-11-22 | Behavior #6: a signed-in user on `/login` follows a safe `?redirect=` (was always Information); removed from Out of scope. A bare `/` visit returns to Home after login (`redirect=/`) | #428, operator (implementer pass, review finding: Information flashed before the target) | `issue-428-430-auth-redirects` |
+| 2026-12-06 | Behavior #3: Enter submits login; button stays enabled, invalid submit focuses first error (shared VeeForm behavior, `form-submit.md`) | #528 | - |

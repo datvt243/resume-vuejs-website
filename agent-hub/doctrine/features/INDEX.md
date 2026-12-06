@@ -32,6 +32,7 @@
 | Form / settings section layout (FormSection stacked header) | page-form-layout.md | verified | shared UI / `src/components/global/FormSection.vue`, `DESIGN.md` §4.3 | #538 |
 | API error feedback (error toast, load-failure panel + retry) | api-error-feedback.md | draft | shared / `src/services/base.ts`, `src/services/axios.ts`, `src/components/global/LoadingGate.vue`, `src/composables/useCandidate.ts`, `src/i18n/index.ts` | #530 |
 | Mobile touch targets: list row actions + chip remove | mobile-touch-targets.md | verified | shared UI / `src/components/global/ItemActions.vue`, `src/pages/dashboard/PageSkills.vue`, `src/components/PickedSkills.vue`, `src/components/GroupTags.vue`, `src/pages/dashboard/PageApplication.vue` | #532 |
+| Form submit: Enter submits, Save always enabled, focus first error (VeeForm) | form-submit.md | verified | shared forms / `src/components/veevalidate/VeeForm.vue`, `src/pages/auth/PageLogin.vue`, `DESIGN.md` §4.3 | #528 |
 
 ## Doc format — `doctrine/features/<slug>.md`
 ~~~markdown

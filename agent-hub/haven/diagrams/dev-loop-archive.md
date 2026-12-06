@@ -369,3 +369,4 @@
 
 | `issue-531-preview-empty-notice` | SEALED | #531 — Preview shows a notice listing missing sections when completion < 30% (`features/cv-preview-export.md` Behavior 38–43). Branch `feature/issue-531-preview-guide-users`. Evidence: `evidence/implementer/2026-11-29/issue-531-preview-empty-notice-plan.md` |
 | `issue-532-mobile-touch-targets` | SEALED | 2026-11-30 — #532, branch `feature/issue-532-mobile-row-action`. sealed_pending_verifier → `evidence/implementer/2026-11-30/issue-532-mobile-touch-targets-plan.md` |
+| `issue-528-form-submit` | SEALED | 2026-12-06 — VeeForm real submit (Enter, Save always enabled, focus first error). Branch `feature/issue-528-forms-enter-doesn-t`. Evidence: `evidence/implementer/2026-12-06/issue-528-form-submit-plan.md` |

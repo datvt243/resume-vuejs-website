@@ -369,3 +369,12 @@
 
 | `issue-531-preview-empty-notice` | SEALED | #531 — Preview shows a notice listing missing sections when completion < 30% (`features/cv-preview-export.md` Behavior 38–43). Branch `feature/issue-531-preview-guide-users`. Evidence: `evidence/implementer/2026-11-29/issue-531-preview-empty-notice-plan.md` |
 | `issue-532-mobile-touch-targets` | SEALED | 2026-11-30 — #532, branch `feature/issue-532-mobile-row-action`. sealed_pending_verifier → `evidence/implementer/2026-11-30/issue-532-mobile-touch-targets-plan.md` |
+| `issue-528-form-submit` | SEALED | 2026-12-06 — VeeForm real submit (Enter, Save always enabled, focus first error). Branch `feature/issue-528-forms-enter-doesn-t`. Evidence: `evidence/implementer/2026-12-06/issue-528-form-submit-plan.md` |
+| `issue-529-login-inline-error` | SEALED | 2026-12-06 — failed login reason kept inline (`role="alert"`) above the submit button. Branch `feature/issue-529-login-show-the`. Evidence: `evidence/implementer/2026-12-06/issue-529-login-inline-error-plan.md` |
+| `issue-533-page-title-focus` | SEALED | #533 per-route document title + focus page h1 on navigation. Branch `feature/issue-533-set-a-document`. Spec: `doctrine/features/page-title-focus.md`. Evidence: `evidence/implementer/2026-12-06/issue-533-page-title-focus-plan.md` |
+
+| `issue-534-ui-copy-consistency` | SEALED | #534 field-specific required errors + one name per action (Tải CV / In CV / Xem trước CV, picker Hủy + primary Lưu). Branch `feature/issue-534-copy-field-specific`. Spec: `doctrine/features/ui-copy-consistency.md`. Evidence: `evidence/implementer/2026-12-06/issue-534-ui-copy-consistency-plan.md` |
+
+| `issue-535-dashboard-landing` | SEALED | #535 land on the Dashboard after login + router guest guard (operator Q8/Q9). Evidence: `evidence/implementer/2026-12-07/issue-535-dashboard-landing-plan.md` |
+
+| `issue-537-ux-polish` | SEALED | #537 UX polish (footer credit, slug label, Frm* attr leak, date-picker aria-invalid, Views KPI time frame, mobile KPI grid). Criteria: `doctrine/features/ux-polish-537.md` → Acceptance criteria. Branch `feature/issue-537-ux-polish-footer`. Evidence: `evidence/implementer/2026-12-07/issue-537-ux-polish-plan.md` |

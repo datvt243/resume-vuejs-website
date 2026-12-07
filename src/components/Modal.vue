@@ -39,6 +39,7 @@ const props = defineProps({
     title: { type: String, default: 'Modal Title' },
     size: { type: String, default: 'modal-lg' },
     isHiddenFooter: { type: Boolean, default: false },
+    closeText: { type: String, default: 'common.close' },
 })
 
 const refModal = ref(null)
@@ -187,7 +188,7 @@ defineExpose({
                     <p v-else>Lorem ipsum dolor sit amet consectetur adipisicing elit. Numquam, facilis!</p>
                 </div>
                 <div class="modal-footer" v-if="!isHiddenFooter">
-                    <button type="button" :class="closeBtnClass" data-bs-dismiss="modal">{{ t('common.close') }}</button>
+                    <button type="button" :class="closeBtnClass" data-bs-dismiss="modal">{{ t(props.closeText) }}</button>
                     <template v-if="slots?.footer"><slot name="footer"></slot></template>
                 </div>
             </div>

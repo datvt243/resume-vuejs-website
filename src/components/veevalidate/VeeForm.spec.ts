@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
 import VeeForm from './VeeForm.vue'
 import type { modelItem } from '@/types/model.type'
@@ -47,6 +47,18 @@ function mountForm(props: Record<string, unknown> = {}) {
     return mount(VeeForm, { props: { fields, ...props }, global: { stubs: { FontAwesomeIcon: true } } })
 }
 
+// `attachTo` trips over this @vue/test-utils + Vue 3.4 pair (see Modal.spec); focus() needs the form in the document
+function mountAttached(props: Record<string, unknown>) {
+    const wrapper = mountForm(props)
+    document.body.appendChild(wrapper.find('form').element.parentElement as HTMLElement)
+    attached.push(wrapper)
+    return wrapper
+}
+const attached: ReturnType<typeof mountForm>[] = []
+afterEach(() => {
+    attached.splice(0).forEach(w => w.find('form').element.parentElement?.remove())
+})
+
 describe('VeeForm', () => {
     it('renders one input per visible field, skipping type "hidden"', () => {
         const hiddenFields = [...fields, { name: '_id', label: 'ID', type: 'hidden', default: null }] as unknown as modelItem[]
@@ -72,78 +84,79 @@ describe('VeeForm', () => {
         expect(extra).toBeLessThan(children.findIndex(el => el.querySelector('[data-submit]')))
     })
 
-    it('submit button is NOT disabled on a pristine form, even with a required field still empty', async () => {
-        // Real, verified behavior, not an assumption: vee-validate's `meta.valid`
-        // defaults to `true` until a field is actually validated (typically on
-        // blur/input) — `useForm` here has no `validateOnMount`. So the
-        // `:disabled="!meta.valid"` guard on the submit button does NOT protect
-        // a pristine/untouched form. Logged under "Noticed, not done" in the
-        // evidence note — out of this task's scope to fix.
+    // `form.trigger('submit')` = what the browser fires for a click on the type="submit" button or Enter in a field
+    const submit = async (wrapper: ReturnType<typeof mountForm>) => {
+        await wrapper.find('form').trigger('submit')
+        await flushPromises()
+        // validate() settles on a real timer, like the field-level debounce noted below
+        await new Promise(r => setTimeout(r, 50))
+        await flushPromises()
+    }
+
+    it('submit button is type="submit" and stays enabled, pristine or after a required field was cleared', async () => {
         const wrapper = mountForm()
         await flushPromises()
+        const button = () => wrapper.find('button[data-submit]')
+        expect(button().attributes('type')).toBe('submit')
+        expect(button().attributes('disabled')).toBeUndefined()
 
-        expect(wrapper.find('button[data-submit]').attributes('disabled')).toBeUndefined()
-    })
-
-    it('typing then clearing a required field disables submit', async () => {
-        const wrapper = mountForm()
         await wrapper.find('input[type="text"]').setValue('Dat')
-        await flushPromises()
         await wrapper.find('input[type="text"]').setValue('')
         await wrapper.find('input[type="text"]').trigger('blur')
-
-        // vee-validate debounces schema validation on a real timer, so flushPromises alone can assert too early
-        await vi.waitFor(() => expect(wrapper.find('button[data-submit]').attributes('disabled')).toBeDefined())
+        await vi.waitFor(() => expect(wrapper.text()).toContain('required'))
+        expect(button().attributes('disabled')).toBeUndefined()
     })
 
-    it('typing a value into a required field enables the submit button', async () => {
-        const wrapper = mountForm()
-        await wrapper.find('input[type="text"]').setValue('Dat')
-        await flushPromises()
-
-        expect(wrapper.find('button[data-submit]').attributes('disabled')).toBeUndefined()
-    })
-
-    it('clicking submit while valid calls submitFn with the current form values', async () => {
+    it('submitting while valid calls submitFn once with the current form values', async () => {
         const submitFn = vi.fn()
         const wrapper = mountForm({ submitFn })
         await wrapper.find('input[type="text"]').setValue('Dat')
         await flushPromises()
 
-        await wrapper.find('button[data-submit]').trigger('click')
+        await submit(wrapper)
 
         expect(submitFn).toHaveBeenCalledTimes(1)
         expect(submitFn.mock.calls[0][0]).toMatchObject({ name: 'Dat' })
     })
 
-    it('clicking submit on a pristine form calls submitFn anyway, because pristine meta.valid is true', async () => {
-        // Same underlying quirk as the "NOT disabled on a pristine form" test
-        // above, taken one step further: `onSubmit()`'s own `if
-        // (!meta.value.valid) return false` guard also doesn't block a
-        // pristine submit, since `meta.valid` reads `true` before any field is
-        // validated. Real behavior, not asserting it is correct.
+    it('submitting a pristine form with an empty required field calls nothing, shows the error and focuses the field', async () => {
         const submitFn = vi.fn()
-        const wrapper = mountForm({ submitFn })
+        const wrapper = mountAttached({ fields, submitFn })
         await flushPromises()
 
-        await wrapper.find('button[data-submit]').trigger('click')
+        await submit(wrapper)
 
-        expect(submitFn).toHaveBeenCalledTimes(1)
+        expect(submitFn).not.toHaveBeenCalled()
+        expect(wrapper.text()).toContain('required')
+        expect(document.activeElement).toBe(wrapper.find('input#name').element)
     })
 
-    it('clicking submit after touching+clearing a required field does not call submitFn', async () => {
-        const submitFn = vi.fn()
+    it('with two invalid fields, focus goes to the first one in field order', async () => {
+        const two = [
+            { name: 'first', label: 'First', type: 'text', default: '', valid: (yup: any) => yup.string().required('required') },
+            { name: 'second', label: 'Second', type: 'text', default: '', valid: (yup: any) => yup.string().required('required') },
+        ] as unknown as modelItem[]
+        const wrapper = mountAttached({ fields: two })
+        ;(wrapper.find('input#second').element as HTMLInputElement).focus()
+
+        await submit(wrapper)
+
+        expect(document.activeElement).toBe(wrapper.find('input#first').element)
+    })
+
+    it('a second submit while submitFn is pending does not call it again', async () => {
+        let resolve!: () => void
+        const submitFn = vi.fn(() => new Promise<void>(r => (resolve = r)))
         const wrapper = mountForm({ submitFn })
         await wrapper.find('input[type="text"]').setValue('Dat')
         await flushPromises()
-        await wrapper.find('input[type="text"]').setValue('')
-        await wrapper.find('input[type="text"]').trigger('blur')
-        await vi.waitFor(() => expect(wrapper.find('button[data-submit]').attributes('disabled')).toBeDefined())
 
-        await wrapper.find('button[data-submit]').trigger('click')
+        await submit(wrapper)
+        await submit(wrapper)
+        expect(submitFn).toHaveBeenCalledTimes(1)
+
+        resolve()
         await flushPromises()
-
-        expect(submitFn).not.toHaveBeenCalled()
     })
 
     it('exposed reset() restores each field to its own model default, not a blind ""', async () => {
@@ -197,8 +210,7 @@ describe('VeeForm', () => {
         await textInputs[1].setValue('30')
         await flushPromises()
 
-        await wrapper.find('button[data-submit]').trigger('click')
-        await flushPromises()
+        await submit(wrapper)
 
         // 'age' has a non-empty model default ('n/a') — a bare resetForm()
         // would empty it instead of restoring that default
@@ -229,7 +241,7 @@ describe('VeeForm', () => {
         await wrapper.find('input[type="text"]').setValue('Dat')
         await flushPromises()
 
-        await wrapper.find('button[data-submit]').trigger('click')
+        await submit(wrapper)
         expect(wrapper.find('button[data-submit]').attributes('disabled')).toBeDefined()
         expect(wrapper.find('button[data-submit]').attributes('aria-busy')).toBe('true')
 
@@ -274,11 +286,37 @@ describe('VeeForm', () => {
             await inputs[2].setValue('summary')
             await flushPromises()
 
-            await wrapper.find('button[data-submit]').trigger('click')
-            await flushPromises()
+            await submit(wrapper)
 
             expect(submitFn).toHaveBeenCalledTimes(1)
             expect(submitFn.mock.calls[0][0]).toMatchObject({ summary: 'tóm tắt', summary_en: 'summary' })
+        })
+
+        it('submitting with the only error on the hidden EN copy switches to EN and focuses it', async () => {
+            const enRequired = [
+                { name: 'title', label: 'Title', type: 'text', default: '', valid: (yup: any) => yup.string().required('required') },
+                { name: 'title_en', label: 'Title', type: 'text', default: '', lang: 'en', valid: (yup: any) => yup.string().required('required') },
+            ] as unknown as modelItem[]
+            const wrapper = mountAttached({ fields: enRequired })
+            await wrapper.find('input#title').setValue('tiêu đề')
+
+            await submit(wrapper)
+
+            expect(wrapper.find('[data-lang="en"]').attributes('aria-checked')).toBe('true')
+            expect(document.activeElement).toBe(wrapper.find('input#title_en').element)
+        })
+
+        it('an error in the shown language wins over an earlier one in the hidden language', async () => {
+            const mixed = [
+                { name: 'title_en', label: 'Title', type: 'text', default: '', lang: 'en', valid: (yup: any) => yup.string().required('required') },
+                { name: 'title', label: 'Title', type: 'text', default: '', lang: 'vi', valid: (yup: any) => yup.string().required('required') },
+            ] as unknown as modelItem[]
+            const wrapper = mountAttached({ fields: mixed })
+
+            await submit(wrapper)
+
+            expect(wrapper.find('[data-lang="vi"]').attributes('aria-checked')).toBe('true')
+            expect(document.activeElement).toBe(wrapper.find('input#title').element)
         })
 
         it('keeps the chosen language for the next form mounted (shared across forms)', async () => {
@@ -337,5 +375,39 @@ describe('VeeForm', () => {
         await flushPromises()
         expect(reason().style.display).toBe('')
         expect(wrapper.find('input#reason').attributes('showif')).toBeUndefined()
+    })
+
+    it('keeps model config off the DOM but passes real HTML attributes to the control', async () => {
+        const configFields = [
+            { name: '_id', label: 'ID', type: 'hidden', default: null, col: 'col-md-6' },
+            { name: 'slug', label: 'Slug', type: 'text', default: '', col: 'col-md-6', convertTo: 'truncate', cellClass: 'x', autocomplete: 'off', valid: (yup: any) => yup.string() },
+            { name: 'kind', label: 'Kind', type: 'select', default: 'a', options: [{ value: 'a', text: 'A' }] },
+            { name: 'active', label: 'Active', type: 'checkbox', default: false, checkedValue: false },
+            { name: 'start', label: 'Start', type: 'date', default: 0, monthPicker: true },
+        ] as unknown as modelItem[]
+        const wrapper = mountForm({ fields: configFields })
+        await flushPromises()
+
+        expect(wrapper.findAll('[default],[col],[valid],[convertto],[options],[showif],[cellclass],[checkedvalue],[monthpicker]')).toHaveLength(0)
+        expect(wrapper.find('input#slug').attributes('autocomplete')).toBe('off')
+        // the hidden _id input's wrapper must beat FrmInput's own mb-4 (later in the CSS), hence the important modifier
+        expect(wrapper.find('form > .\\!mb-0 input[type="hidden"]').exists()).toBe(true)
+    })
+
+    it('flags an invalid text field with aria-invalid and aria-describedby, and clears both once fixed', async () => {
+        const wrapper = mountForm()
+        await flushPromises()
+        await submit(wrapper)
+        const input = () => wrapper.find('input#name')
+
+        expect(input().attributes('aria-invalid')).toBe('true')
+        expect(input().attributes('aria-describedby')).toBe('name-error')
+        expect(wrapper.find('#name-error').exists()).toBe(true)
+
+        await input().setValue('Ann')
+        await new Promise(r => setTimeout(r, 50))
+        await flushPromises()
+        expect(input().attributes('aria-invalid')).toBeUndefined()
+        expect(input().attributes('aria-describedby')).toBeUndefined()
     })
 })

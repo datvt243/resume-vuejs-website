@@ -89,7 +89,7 @@ const btnGhost = buttonClass({ variant: 'ghost', size: 'sm' })
 </script>
 
 <template>
-    <h1 class="sr-only">{{ $t('nav.overview') }}</h1>
+    <h1 class="sr-only" tabindex="-1">{{ $t('nav.overview') }}</h1>
     <div class="space-y-6">
         <!-- Profile strip -->
         <section class="flex flex-wrap items-center gap-4 rounded-md border border-line bg-surface p-4" :aria-label="$t('nav.profile')">
@@ -113,7 +113,7 @@ const btnGhost = buttonClass({ variant: 'ghost', size: 'sm' })
         </section>
 
         <!-- KPI row -->
-        <section class="grid grid-cols-1 gap-4 sm:grid-cols-3 lg:gap-6" :aria-label="$t('visits.kpis')">
+        <section class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:gap-6" :aria-label="$t('visits.kpis')">
             <RouterLink
                 v-for="k in kpis"
                 :key="k.label"

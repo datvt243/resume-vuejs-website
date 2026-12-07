@@ -83,7 +83,7 @@ async function submit() {
         </NoData>
     </FormSection>
 
-    <Modal ref="refModal" :title="pickTitle">
+    <Modal ref="refModal" :title="pickTitle" :close-text="skills.length ? 'common.cancel' : 'common.close'">
         <NoData v-if="!skills.length" :title="$t('generalInfo.professionalSkillsEmpty')" :description="$t('generalInfo.pickNeedsSkills')">
             <Button icon="fa-solid fa-plus" action="add" :text="$t('generalInfo.addProfessionalSkill')" @click="needSkills()" />
         </NoData>
@@ -114,7 +114,7 @@ async function submit() {
             <NoData v-else />
         </div>
         <template #footer>
-            <Button v-if="skills.length" :text="$t('common.save')" @click="submit()" />
+            <Button v-if="skills.length" type="primary" :text="$t('common.save')" @click="submit()" />
         </template>
     </Modal>
 </template>

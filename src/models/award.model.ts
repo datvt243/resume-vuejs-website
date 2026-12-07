@@ -6,9 +6,7 @@
 
 import type { modelItem } from '@/types/model.type.ts'
 import { withParams } from '@/i18n'
-import { withEnglish } from '@/types/model.type'
-
-const _mesRequired = 'validation.required'
+import { withEnglish, requiredMsg } from '@/types/model.type'
 
 const MODEL: modelItem[] = [
     {
@@ -23,21 +21,21 @@ const MODEL: modelItem[] = [
         name: 'name',
         label: 'field.awardName',
         type: 'text',
-        valid: yup => yup.string().trim().max(50, withParams('validation.maxChars', { max: 50 })).required(_mesRequired),
+        valid: yup => yup.string().trim().max(50, withParams('validation.maxChars', { max: 50 })).required(requiredMsg('field.awardName')),
         default: '',
     },
     {
         name: 'organization',
         label: 'field.organization',
         type: 'text',
-        valid: yup => yup.string().trim().max(50, withParams('validation.maxChars', { max: 50 })).required(_mesRequired),
+        valid: yup => yup.string().trim().max(50, withParams('validation.maxChars', { max: 50 })).required(requiredMsg('field.organization')),
         default: '',
     },
     {
         name: 'issueDate',
         label: 'field.awardDate',
         type: 'date',
-        valid: yup => yup.number().required(_mesRequired),
+        valid: yup => yup.number().required(requiredMsg('field.awardDate', true)),
         col: 'col-md-6',
         convertTo: 'date',
         default: +new Date(),
@@ -54,7 +52,7 @@ const MODEL: modelItem[] = [
     /* {
         name: 'images',
         label: 'Hình ảnh',
-        valid: yup => yup.string().trim().required(_mesRequired),
+        valid: yup => yup.string().trim().required(requiredMsg('Hình ảnh', true)),
         type: 'file',
         col: 'col-md-12',
         default: '',
@@ -63,7 +61,7 @@ const MODEL: modelItem[] = [
         name: 'description',
         label: 'field.description',
         type: 'ckediter',
-        valid: yup => yup.string().trim().required(_mesRequired),
+        valid: yup => yup.string().trim().required(requiredMsg('field.description')),
         col: 'col-md-12',
         convertTo: 'truncate',
         default: '',

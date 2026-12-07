@@ -6,9 +6,7 @@
 
 import type { modelItem } from '@/types/model.type.ts'
 import { i18n, withParams } from '@/i18n'
-import { defaultId, withEnglish } from '@/types/model.type'
-
-const _mesRequired = 'validation.required'
+import { defaultId, withEnglish, requiredMsg } from '@/types/model.type'
 
 // endDate mặc định phải SAU startDate — trước đây cả 2 cùng dùng
 // `+new Date()`, ở monthPicker mode 2 giá trị luôn bị làm tròn về cùng
@@ -78,7 +76,8 @@ const MODEL: modelItem[] = [
         valid: yup =>
             yup.string().when('isCareerBreak', {
                 is: true,
-                then: (s: any) => s.oneOf(Object.keys(CAREER_BREAK_TYPES), 'validation.careerBreakTypeInvalid').required('validation.selectRequired'),
+                // '' passes oneOf so required() reports it with the field name
+                then: (s: any) => s.oneOf([...Object.keys(CAREER_BREAK_TYPES), ''], 'validation.careerBreakTypeInvalid').required(requiredMsg('field.careerBreakType', true)),
                 otherwise: (s: any) => s.nullable(),
             }),
         default: '',
@@ -92,7 +91,7 @@ const MODEL: modelItem[] = [
             yup
                 .string()
                 .max(100, withParams('validation.maxChars', { max: 100 }))
-                .when('isCareerBreak', { is: true, otherwise: (s: any) => s.required(_mesRequired) }),
+                .when('isCareerBreak', { is: true, otherwise: (s: any) => s.required(requiredMsg('field.companyName')) }),
         default: '',
         showIf: (values: Record<string, any>) => !isCareerBreak(values),
     },
@@ -104,7 +103,7 @@ const MODEL: modelItem[] = [
             yup
                 .string()
                 .max(100, withParams('validation.maxChars', { max: 100 }))
-                .when('isCareerBreak', { is: true, otherwise: (s: any) => s.required(_mesRequired) }),
+                .when('isCareerBreak', { is: true, otherwise: (s: any) => s.required(requiredMsg('field.position')) }),
         default: '',
         showIf: (values: Record<string, any>) => !isCareerBreak(values),
     },
@@ -112,7 +111,7 @@ const MODEL: modelItem[] = [
         name: 'startDate',
         label: 'field.startDate',
         type: 'date',
-        valid: yup => yup.number().required(_mesRequired),
+        valid: yup => yup.number().required(requiredMsg('field.startDate', true)),
         col: 'col-md-6',
         convertTo: 'date',
         default: +new Date(),
@@ -144,7 +143,7 @@ const MODEL: modelItem[] = [
         name: 'description',
         label: 'field.description',
         type: 'ckediter',
-        valid: yup => yup.string().required(_mesRequired),
+        valid: yup => yup.string().required(requiredMsg('field.description')),
         col: 'col-md-12',
         convertTo: 'truncate',
         default: '',

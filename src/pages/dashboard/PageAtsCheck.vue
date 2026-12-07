@@ -90,7 +90,7 @@ async function handleCheck() {
                     :aria-busy="isDownloading"
                     @click="download({ template, lang })"
                 >
-                    <FontAwesomeIcon :icon="isDownloading ? 'fa-solid fa-spinner' : 'fa-solid fa-download'" :spin="isDownloading" aria-hidden="true" />{{ t('ats.downloadTemplate') }}
+                    <FontAwesomeIcon :icon="isDownloading ? 'fa-solid fa-spinner' : 'fa-solid fa-download'" :spin="isDownloading" aria-hidden="true" />{{ t('header.downloadCv') }}
                 </button>
             </div>
             <div>

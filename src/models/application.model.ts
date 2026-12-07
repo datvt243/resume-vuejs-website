@@ -6,9 +6,7 @@
 
 import type { modelItem } from '@/types/model.type.ts'
 import { withParams } from '@/i18n'
-import { defaultId } from '@/types/model.type'
-
-const _mesRequired = 'validation.required'
+import { defaultId, requiredMsg } from '@/types/model.type'
 
 const MODEL: modelItem[] = [
     defaultId,
@@ -16,7 +14,7 @@ const MODEL: modelItem[] = [
         name: 'company',
         label: 'field.company',
         type: 'text',
-        valid: yup => yup.string().trim().max(100, withParams('validation.maxChars', { max: 100 })).required(_mesRequired),
+        valid: yup => yup.string().trim().max(100, withParams('validation.maxChars', { max: 100 })).required(requiredMsg('field.company')),
         default: '',
         col: 'col-md-6',
     },
@@ -24,7 +22,7 @@ const MODEL: modelItem[] = [
         name: 'position',
         label: 'field.appliedPosition',
         type: 'text',
-        valid: yup => yup.string().trim().max(100, withParams('validation.maxChars', { max: 100 })).required(_mesRequired),
+        valid: yup => yup.string().trim().max(100, withParams('validation.maxChars', { max: 100 })).required(requiredMsg('field.appliedPosition')),
         default: '',
         col: 'col-md-6',
     },
@@ -32,7 +30,7 @@ const MODEL: modelItem[] = [
         name: 'appliedDate',
         label: 'field.appliedDate',
         type: 'date',
-        valid: yup => yup.number().required(_mesRequired),
+        valid: yup => yup.number().required(requiredMsg('field.appliedDate', true)),
         col: 'col-md-6',
         convertTo: 'date',
         default: +new Date(),
@@ -49,7 +47,7 @@ const MODEL: modelItem[] = [
             { text: 'option.applicationStatus.rejected', value: 'rejected' },
         ],
         default: 'applied',
-        valid: yup => yup.string().required(_mesRequired),
+        valid: yup => yup.string().required(requiredMsg('field.status', true)),
         col: 'col-md-6',
     },
     {

@@ -164,9 +164,9 @@ describe('safeRedirect', () => {
     })
 
     it.each([undefined, '', 'https://a.com', '//a.com', '/\\a.com', 'javascript:alert(1)', ['/dashboard/preview'], '/login', '/login?redirect=/x', '/register', '/reset-password?token=abc'])(
-        'falls back to /dashboard/information for %j',
+        'falls back to / for %j',
         target => {
-            expect(safeRedirect(target)).toBe('/dashboard/information')
+            expect(safeRedirect(target)).toBe('/')
         },
     )
 })

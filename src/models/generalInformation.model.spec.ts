@@ -1,5 +1,7 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, afterEach } from 'vitest'
 import * as yup from 'yup'
+import { nextTick } from 'vue'
+import { setUiLang, tr } from '@/i18n'
 import MODEL from './generalInformation.model'
 
 // same schema VeeForm builds from the model
@@ -29,9 +31,23 @@ describe('generalInformation model — desired salary range', () => {
     })
 
     it('requires both ends and positive values', async () => {
-        expect(await errorsOf({ salaryDesiredFrom: '', salaryDesiredTo: 1000 })).toEqual({ path: 'salaryDesiredFrom', message: 'validation.required' })
-        expect(await errorsOf({ salaryDesiredFrom: 1000, salaryDesiredTo: undefined })).toEqual({ path: 'salaryDesiredTo', message: 'validation.required' })
+        expect(await errorsOf({ salaryDesiredFrom: '', salaryDesiredTo: 1000 })).toEqual({ path: 'salaryDesiredFrom', message: 'validation.requiredField::{"field":"field.salaryDesiredFrom"}' })
+        expect(await errorsOf({ salaryDesiredFrom: 1000, salaryDesiredTo: undefined })).toEqual({ path: 'salaryDesiredTo', message: 'validation.requiredField::{"field":"field.salaryDesiredTo"}' })
         expect(await errorsOf({ salaryDesiredFrom: 0, salaryDesiredTo: 1000 })).toEqual({ path: 'salaryDesiredFrom', message: 'validation.salaryPositive' })
         expect(await errorsOf({ salaryDesiredFrom: 1000, salaryDesiredTo: -5 })).toMatchObject({ path: 'salaryDesiredTo', message: 'validation.salaryPositive' })
+    })
+})
+
+describe('generalInformation model — required error names the field', () => {
+    afterEach(() => setUiLang('vi'))
+
+    it('reads "Vui lòng nhập <label>" in VI and "<label> is required" in EN', async () => {
+        const message = (await errorsOf({ salaryDesiredFrom: '', salaryDesiredTo: 1000 }))!.message
+        setUiLang('vi')
+        await nextTick()
+        expect(tr(message)).toBe('Vui lòng nhập Mức lương mong muốn (từ)')
+        setUiLang('en')
+        await nextTick()
+        expect(tr(message)).toBe('Desired salary (from) is required')
     })
 })

@@ -58,3 +58,4 @@ After signing in, the candidate sees at a glance how complete their CV is, how o
 | 2026-11-21 | Behavior #2 (draft): salary range line in the profile strip (spec in general-information.md #5) | #403 | - |
 | 2026-11-24 | Behavior #4 (draft): Languages counted in completion; Q5 open (Skills too?) | #440, see `evidence/analyst/2026-11-24/issue-440-cv-skills-languages-spec.md` | - |
 | 2026-11-24 | Operator answered Q5: Skills + Languages both count (10 sections); Behavior #4 and criteria updated; still draft until SEAL | #440, see `evidence/analyst/2026-11-24/issue-440-cv-skills-languages-spec.md` | - |
+| 2026-12-07 | Pending (draft, not in Behavior yet): Views KPI relabelled as all-time + KPI row `grid-cols-2` on mobile — spec in `ux-polish-537.md` #5–6 | #537 | - |

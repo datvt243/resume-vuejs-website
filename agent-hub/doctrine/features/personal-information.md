@@ -67,3 +67,4 @@ The candidate fills in the personal details shown at the top of their CV, their 
 | 2026-11-22 | Behavior 7a–7b: "Copy link" button for the public link, success + failure toasts (#436) | operator answer to open question 5 | `issue-434-436-social-links-copy` |
 | 2026-11-22 | Behavior 5a: social links validated as http(s) URLs when filled (#434) | operator answer to open question 3 | `issue-434-436-social-links-copy` |
 | 2026-11-07 | Behavior 3 corrected: birthday and phone marked required, as the code does (`src/models/information.model.ts:57,68`); operator confirmed Behavior + answered all open questions; Status → verified | analyst backfill re-check, see `evidence/analyst/2026-11-07/personal-information-spec.md` | - |
+| 2026-12-07 | Pending (draft, not in Behavior yet): slug field label + slug error messages reworded via i18n — spec in `ux-polish-537.md` #2 | #537 | - |

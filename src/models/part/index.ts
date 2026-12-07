@@ -1,11 +1,11 @@
 import type { modelItem } from '@/types/model.type.ts'
-const _mesRequired = 'validation.required'
+import { requiredMsg } from '@/types/model.type'
 
 export const startDate: modelItem = {
     name: 'startDate',
     label: 'field.startDate',
     type: 'date',
-    valid: yup => yup.number().required(_mesRequired),
+    valid: yup => yup.number().required(requiredMsg('field.startDate', true)),
     col: 'col-md-6',
     convertTo: 'date',
     default: +new Date(),

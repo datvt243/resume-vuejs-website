@@ -35,6 +35,7 @@
 | Form submit: Enter submits, Save always enabled, focus first error (VeeForm) | form-submit.md | verified | shared forms / `src/components/veevalidate/VeeForm.vue`, `src/pages/auth/PageLogin.vue`, `DESIGN.md` §4.3 | #528 |
 | Per-route tab title + focus page heading on navigation | page-title-focus.md | verified — verified by evidence/verifier/2026-12-06/issue-533-page-title-focus-seal.md | shell / `src/routers/index.ts`, `src/components/global/Heading.vue`, `src/pages/home/PageHome.vue`, `src/pages/public/PagePublicResume.vue`, `src/pages/notFound/NotFound.vue`, `index.html` | #533 |
 | UI copy: field-specific required errors, one name per action | ui-copy-consistency.md | verified — verified by evidence/verifier/2026-12-06/issue-534-ui-copy-consistency-seal.md | shared copy / `src/types/model.type.ts`, `src/models/*.model.ts`, `src/components/Modal.vue`, `src/components/PickedSkills.vue`, `src/pages/dashboard/PagePreview.vue`, `src/pages/dashboard/PageAtsCheck.vue`, `src/pages/dashboard/PageApplication.vue`, `src/pages/_layouts/Header.vue`, `src/pages/home/PageHome.vue` | #534 |
+| UX polish: footer credit, public-link label, Frm* attribute leak + date-picker aria-invalid, Home Views KPI time frame + mobile KPI grid | ux-polish-537.md | verified — verified by `evidence/verifier/2026-12-07/issue-537-ux-polish-seal.md` | shared UI / `src/pages/_layouts/Footer.vue`, `src/pages/dashboard/PageInformation.vue`, `src/components/veevalidate/part/Frm*.vue`, `src/pages/home/PageHome.vue` | #537 |
 
 ## Doc format — `doctrine/features/<slug>.md`
 ~~~markdown

@@ -8,12 +8,12 @@ describe('Footer', () => {
     it('translates the copyright line and keeps the link', async () => {
         const wrapper = mount(Footer, { global: { plugins: [i18n] } })
         const year = new Date().getFullYear()
-        expect(wrapper.text()).toBe(`bản quyền thuộc về tôi © ${year}`)
+        expect(wrapper.text()).toBe(`Phát triển bởi Đạt Võ © ${year}`)
         expect(wrapper.find('a').attributes('href')).toBe('https://github.com/datvt243')
 
         i18n.global.locale.value = 'en'
         await nextTick()
-        expect(wrapper.text()).toBe(`copyright by me © ${year}`)
+        expect(wrapper.text()).toBe(`Built by Đạt Võ © ${year}`)
         i18n.global.locale.value = 'vi'
     })
 })

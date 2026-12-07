@@ -113,7 +113,7 @@ const btnGhost = buttonClass({ variant: 'ghost', size: 'sm' })
         </section>
 
         <!-- KPI row -->
-        <section class="grid grid-cols-1 gap-4 sm:grid-cols-3 lg:gap-6" :aria-label="$t('visits.kpis')">
+        <section class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:gap-6" :aria-label="$t('visits.kpis')">
             <RouterLink
                 v-for="k in kpis"
                 :key="k.label"

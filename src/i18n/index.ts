@@ -20,8 +20,8 @@ const vi = {
         logout: 'Đăng xuất',
     },
     footer: {
-        copyright: 'bản quyền thuộc về {me}',
-        me: 'tôi',
+        copyright: 'Phát triển bởi {me}',
+        me: 'Đạt Võ',
     },
     nav: {
         main: 'Điều hướng chính',
@@ -180,8 +180,8 @@ const vi = {
         profileNameEmpty: 'Tên profile không được trống',
         profileNameRequired: 'Vui lòng nhập tên profile',
         positive: 'Giá trị phải lớn hơn 0',
-        slugFormat: 'Slug chỉ được chứa chữ thường, số và dấu gạch ngang',
-        slugLength: 'Slug phải từ 3-50 ký tự',
+        slugFormat: 'Đường dẫn chỉ được chứa chữ thường, số và dấu gạch ngang',
+        slugLength: 'Đường dẫn phải từ 3-50 ký tự',
         cvFileNameChars: 'Tên file không được chứa dấu gạch chéo hoặc dấu ngoặc kép',
     },
     field: {
@@ -394,6 +394,7 @@ const vi = {
         languagesEmpty: 'Chưa có ngoại ngữ',
     },
     information: {
+        slugLabel: 'Đường dẫn của bạn',
         slugPlaceholder: 'vd: nguyen-van-a',
         slugHint: 'Để trống nếu chưa muốn đặt.',
         avatar: 'Ảnh đại diện',
@@ -463,8 +464,8 @@ const vi = {
         salaryTo: 'Đến {value}',
         notLooking: 'Không tìm việc',
         updateProfile: 'Cập nhật hồ sơ',
-        kpiViews: 'Lượt xem hồ sơ',
-        kpiViewsHint: 'Tổng số lần hồ sơ công khai được mở',
+        kpiViews: 'Tổng lượt xem hồ sơ',
+        kpiViewsHint: 'Từ trước đến nay',
         kpiCompletion: 'Hoàn thành hồ sơ',
         kpiCompletionHint: '{done}/{total} mục đã đủ',
         kpiApplications: 'Đơn ứng tuyển',
@@ -626,8 +627,8 @@ const en: typeof vi = {
         logout: 'Log out',
     },
     footer: {
-        copyright: 'copyright by {me}',
-        me: 'me',
+        copyright: 'Built by {me}',
+        me: 'Đạt Võ',
     },
     nav: {
         main: 'Main navigation',
@@ -786,8 +787,8 @@ const en: typeof vi = {
         profileNameEmpty: 'Profile name cannot be empty',
         profileNameRequired: 'Please enter a profile name',
         positive: 'Must be greater than 0',
-        slugFormat: 'Slug may only contain lowercase letters, numbers and hyphens',
-        slugLength: 'Slug must be 3 to 50 characters',
+        slugFormat: 'Your link may only contain lowercase letters, numbers and hyphens',
+        slugLength: 'Your link must be 3 to 50 characters',
         cvFileNameChars: 'File name can\'t contain slashes or double quotes',
     },
     field: {
@@ -1000,6 +1001,7 @@ const en: typeof vi = {
         languagesEmpty: 'No languages yet',
     },
     information: {
+        slugLabel: 'Your link',
         slugPlaceholder: 'e.g. john-doe',
         slugHint: 'Leave empty if you don\'t want one yet.',
         avatar: 'Profile photo',
@@ -1069,8 +1071,8 @@ const en: typeof vi = {
         salaryTo: 'To {value}',
         notLooking: 'Not looking',
         updateProfile: 'Update profile',
-        kpiViews: 'Profile views',
-        kpiViewsHint: 'Total times your public profile was opened',
+        kpiViews: 'Total profile views',
+        kpiViewsHint: 'All time',
         kpiCompletion: 'Profile completion',
         kpiCompletionHint: '{done}/{total} sections complete',
         kpiApplications: 'Applications',

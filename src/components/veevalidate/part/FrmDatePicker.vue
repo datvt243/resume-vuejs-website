@@ -11,7 +11,7 @@ import '@/styles/vue3datepicker.scss'
 
 import { useField } from 'vee-validate'
 import { i18n, t, tr } from '@/i18n'
-import { ref, useAttrs, watch, computed } from 'vue'
+import { ref, watch, computed } from 'vue'
 import { useTheme } from '@/composables/useTheme'
 
 const { theme } = useTheme()
@@ -22,9 +22,8 @@ const props = defineProps({
     text: { type: String, default: '' },
     rules: { type: String, default: '' },
     value: { type: Number, default: +new Date() },
+    monthPicker: { type: Boolean, default: false },
 })
-const attrs = useAttrs()
-const isMonthPicker = computed(() => Object.hasOwn(attrs, 'monthPicker'))
 // the picker's own button labels are English
 const ariaLabels = computed(() => ({ clearInput: t('form.clearDate') }))
 watch(
@@ -53,7 +52,7 @@ watch(date, (newVal, oldVal) => {
 
 // ------
 function checkValue(date) {
-    const _check = Object.hasOwn(attrs, 'monthPicker')
+    const _check = props.monthPicker
     const _val = date || +new Date()
     const _date = new Date(_val)
     if (_check) {
@@ -65,7 +64,7 @@ function checkValue(date) {
     return +_date
 }
 function convertToNumber(value) {
-    if (isMonthPicker.value) {
+    if (props.monthPicker) {
         const date = new Date()
         date.setMonth(value.month)
         date.setFullYear(value.year)
@@ -81,9 +80,7 @@ function format(date) {
     day = day < 10 ? `0${day}` : day
     month = month < 10 ? `0${month}` : month
 
-    const { monthPicker = false } = attrs
-
-    return !monthPicker ? `${day}/${month}/${year}` : `${month}/${year}`
+    return !props.monthPicker ? `${day}/${month}/${year}` : `${month}/${year}`
 }
 </script>
 
@@ -100,7 +97,8 @@ function format(date) {
             v-model="date"
             :enable-time-picker="false"
             :format="format"
-            :month-picker="attrs.monthPicker || false"
+            :month-picker="props.monthPicker"
+            :state="errorMessage ? false : null"
             auto-apply
         ></VueDatePicker>
 

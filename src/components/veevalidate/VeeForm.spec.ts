@@ -376,4 +376,38 @@ describe('VeeForm', () => {
         expect(reason().style.display).toBe('')
         expect(wrapper.find('input#reason').attributes('showif')).toBeUndefined()
     })
+
+    it('keeps model config off the DOM but passes real HTML attributes to the control', async () => {
+        const configFields = [
+            { name: '_id', label: 'ID', type: 'hidden', default: null, col: 'col-md-6' },
+            { name: 'slug', label: 'Slug', type: 'text', default: '', col: 'col-md-6', convertTo: 'truncate', cellClass: 'x', autocomplete: 'off', valid: (yup: any) => yup.string() },
+            { name: 'kind', label: 'Kind', type: 'select', default: 'a', options: [{ value: 'a', text: 'A' }] },
+            { name: 'active', label: 'Active', type: 'checkbox', default: false, checkedValue: false },
+            { name: 'start', label: 'Start', type: 'date', default: 0, monthPicker: true },
+        ] as unknown as modelItem[]
+        const wrapper = mountForm({ fields: configFields })
+        await flushPromises()
+
+        expect(wrapper.findAll('[default],[col],[valid],[convertto],[options],[showif],[cellclass],[checkedvalue],[monthpicker]')).toHaveLength(0)
+        expect(wrapper.find('input#slug').attributes('autocomplete')).toBe('off')
+        // the hidden _id input's wrapper must beat FrmInput's own mb-4 (later in the CSS), hence the important modifier
+        expect(wrapper.find('form > .\\!mb-0 input[type="hidden"]').exists()).toBe(true)
+    })
+
+    it('flags an invalid text field with aria-invalid and aria-describedby, and clears both once fixed', async () => {
+        const wrapper = mountForm()
+        await flushPromises()
+        await submit(wrapper)
+        const input = () => wrapper.find('input#name')
+
+        expect(input().attributes('aria-invalid')).toBe('true')
+        expect(input().attributes('aria-describedby')).toBe('name-error')
+        expect(wrapper.find('#name-error').exists()).toBe(true)
+
+        await input().setValue('Ann')
+        await new Promise(r => setTimeout(r, 50))
+        await flushPromises()
+        expect(input().attributes('aria-invalid')).toBeUndefined()
+        expect(input().attributes('aria-describedby')).toBeUndefined()
+    })
 })

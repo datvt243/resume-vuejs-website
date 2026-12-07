@@ -99,7 +99,7 @@ const router = useRouter()
 const slugFields = ref([
     {
         name: 'slug',
-        label: 'Slug',
+        label: 'information.slugLabel',
         type: 'text',
         placeholder: 'information.slugPlaceholder',
         text: 'information.slugHint',

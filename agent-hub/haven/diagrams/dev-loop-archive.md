@@ -376,3 +376,5 @@
 | `issue-534-ui-copy-consistency` | SEALED | #534 field-specific required errors + one name per action (Tải CV / In CV / Xem trước CV, picker Hủy + primary Lưu). Branch `feature/issue-534-copy-field-specific`. Spec: `doctrine/features/ui-copy-consistency.md`. Evidence: `evidence/implementer/2026-12-06/issue-534-ui-copy-consistency-plan.md` |
 
 | `issue-535-dashboard-landing` | SEALED | #535 land on the Dashboard after login + router guest guard (operator Q8/Q9). Evidence: `evidence/implementer/2026-12-07/issue-535-dashboard-landing-plan.md` |
+
+| `issue-537-ux-polish` | SEALED | #537 UX polish (footer credit, slug label, Frm* attr leak, date-picker aria-invalid, Views KPI time frame, mobile KPI grid). Criteria: `doctrine/features/ux-polish-537.md` → Acceptance criteria. Branch `feature/issue-537-ux-polish-footer`. Evidence: `evidence/implementer/2026-12-07/issue-537-ux-polish-plan.md` |

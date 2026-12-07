@@ -42,6 +42,8 @@ const getFields = computed(() => {
         return rest
     })
 })
+// Model-only keys: bound as-is they would render as junk DOM attributes on the Frm* part.
+const toAttrs = ({ default: _default, col: _col, valid: _valid, showIf: _showIf, convertTo: _convertTo, cellClass: _cellClass, ...rest }) => rest
 const getFieldId = computed(() => {
     const _find = props.fields.find(e => e.name === '_id')
     return _find ? _find : null
@@ -218,11 +220,11 @@ const objComponent = {
         <div class="row">
             <template v-for="el in getFields.filter(f => f.type !== 'hidden')" :key="el.name">
                 <div v-show="(!el.lang || el.lang === formLang) && !hiddenByCondition.has(el.name)" :data-field="el.name" :class="['col-12', el?.col || 'col-md-12', { 'is-required': requiredFields.has(el.name) }]">
-                    <component :is="objComponent?.[`${el.type}`] || objComponent['default']" :key="el?.name" v-bind="el" />
+                    <component :is="objComponent?.[`${el.type}`] || objComponent['default']" :key="el?.name" v-bind="toAttrs(el)" />
                 </div>
             </template>
         </div>
-        <FrmInput v-if="getFieldId" key="_id" v-bind="getFieldId" type="hidden" label="" class="mb-0" />
+        <FrmInput v-if="getFieldId" key="_id" v-bind="toAttrs(getFieldId)" type="hidden" label="" class="!mb-0" />
         <!-- Extra non-field content (e.g. a checklist) between the fields and the sticky button bar. -->
         <slot></slot>
         <div class="sticky bottom-0 z-10 flex flex-wrap items-center gap-2 border-t border-line bg-surface py-3" :class="justify[props.buttonPosition] || 'justify-start'">

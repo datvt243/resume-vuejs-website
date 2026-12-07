@@ -1,11 +1,17 @@
 import { describe, it, expect, vi, beforeAll, afterEach } from 'vitest'
 import { nextTick } from 'vue'
 
-vi.mock('@/stores/auth', () => ({ authStore: () => ({ isAuthenticated: true }) }))
+const auth = vi.hoisted(() => ({ isAuthenticated: true }))
+vi.mock('@/stores/auth', () => ({ authStore: () => auth }))
 // page components aren't under test; keep the lazy route imports cheap
 vi.mock('@/pages/dashboard/PageSkills.vue', () => ({ __esModule: true, default: {} }))
 vi.mock('@/pages/dashboard/PageEducation.vue', () => ({ __esModule: true, default: {} }))
 vi.mock('@/pages/auth/PageLogin.vue', () => ({ __esModule: true, default: {} }))
+vi.mock('@/pages/auth/PageRegister.vue', () => ({ __esModule: true, default: {} }))
+vi.mock('@/pages/auth/PageForgotPassword.vue', () => ({ __esModule: true, default: {} }))
+vi.mock('@/pages/auth/PageResetPassword.vue', () => ({ __esModule: true, default: {} }))
+vi.mock('@/pages/home/PageHome.vue', () => ({ __esModule: true, default: {} }))
+vi.mock('@/pages/dashboard/PagePreview.vue', () => ({ __esModule: true, default: {} }))
 vi.mock('@/pages/notFound/NotFound.vue', () => ({ __esModule: true, default: {} }))
 vi.mock('@/pages/dashboard/PageDashboard.vue', () => ({ __esModule: true, default: {} }))
 
@@ -25,6 +31,7 @@ describe('router page title + heading focus (#533)', () => {
     })
     afterEach(() => {
         uiLang.value = 'vi'
+        auth.isAuthenticated = true
     })
 
     it('first load sets the title but leaves focus alone', () => {
@@ -39,6 +46,7 @@ describe('router page title + heading focus (#533)', () => {
         await flush()
         expect(document.title).toBe('Education · Resume')
 
+        auth.isAuthenticated = false // signed in, the guest guard would leave /login
         await router.push('/login')
         expect(document.title).toBe('Log in · Resume')
         uiLang.value = 'vi'
@@ -79,5 +87,56 @@ describe('router page title + heading focus (#533)', () => {
         expect(routes.filter(r => !r.meta.title).map(r => r.path).sort()).toEqual(['/dashboard', '/resume/:slug'])
         for (const k of routes.map(r => r.meta.title).filter((k): k is string => typeof k === 'string'))
             expect([k, i18n.global.te(k, 'vi'), i18n.global.te(k, 'en')]).toEqual([k, true, true])
+    })
+})
+
+describe('router guest-only guard (#535)', () => {
+    afterEach(() => {
+        auth.isAuthenticated = true
+    })
+
+    it.each(['/login', '/register', '/forgot-password', '/reset-password?token=abc', '/login?redirect=/register'])(
+        'sends a signed-in user on %s to the dashboard',
+        async path => {
+            await router.push('/dashboard/skills')
+            await router.push(path)
+            expect(router.currentRoute.value.fullPath).toBe('/')
+        },
+    )
+
+    it('honors a safe ?redirect= target', async () => {
+        await router.push('/login?redirect=/dashboard/preview')
+        expect(router.currentRoute.value.fullPath).toBe('/dashboard/preview')
+    })
+
+    it('redirects on Back to a guest page, not only on first load', async () => {
+        auth.isAuthenticated = false
+        await router.push('/register')
+        auth.isAuthenticated = true
+        await router.push('/dashboard/skills') // not '/', so a no-op Back can't pass
+        router.back() // jsdom fires popstate async
+        await vi.waitFor(() => expect(router.currentRoute.value.fullPath).toBe('/'))
+    })
+
+    it.each([
+        ['Back', () => router.back()],
+        ['a hand-edited hash', () => (location.hash = '#/forgot-password')],
+    ])('keeps the URL on the dashboard after %s to a guest page from it', async (_, go) => {
+        auth.isAuthenticated = false
+        await router.push('/register')
+        auth.isAuthenticated = true
+        await router.push('/')
+        const popped = new Promise(r => window.addEventListener('popstate', r, { once: true }))
+        go()
+        await popped
+        // a same-page redirect left the URL on the guest page while the dashboard stayed rendered
+        await vi.waitFor(() => expect(location.hash).toBe('#/'))
+        expect(router.currentRoute.value.fullPath).toBe('/')
+    })
+
+    it.each(['/login', '/register', '/forgot-password', '/reset-password?token=abc'])('leaves a signed-out user on %s', async path => {
+        auth.isAuthenticated = false
+        await router.push(path)
+        expect(router.currentRoute.value.fullPath).toBe(path)
     })
 })

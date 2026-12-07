@@ -162,4 +162,4 @@ export const formatSalaryRange = (from: number | null | undefined, to: number | 
 export const safeRedirect = (target: unknown) =>
     typeof target === 'string' && /^\/(?![/\\])(?!(login|register|forgot-password|reset-password)([/?#]|$))/.test(target)
         ? target
-        : '/dashboard/information'
+        : '/'

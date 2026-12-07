@@ -10,16 +10,10 @@ import VeeForm from '@/components/veevalidate/VeeForm.vue'
 import { inject } from 'vue'
 import { useRouter } from 'vue-router'
 import { handleRegister } from '@/services/auth'
-import { authStore } from '@/stores/auth'
 
 const router = useRouter()
 const refSpinner = inject('spinner')
 const refToast = inject('toast')
-
-const store = authStore()
-if (store.isAuthenticated) {
-    router?.push('/dashboard/information')
-}
 
 // no name fields: auth/register only accepts email/password/repassword — names are set later on the information page
 const formFields = [

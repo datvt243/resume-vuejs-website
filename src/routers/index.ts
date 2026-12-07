@@ -8,6 +8,7 @@ import { nextTick, watch } from 'vue'
 import { createWebHashHistory, createRouter } from 'vue-router'
 import { authStore } from '@/stores/auth'
 import { i18n, t } from '@/i18n'
+import { safeRedirect } from '@/utilities'
 
 const routes = [
     { path: '/', component: () => import('@/pages/home/PageHome.vue'), meta: { requiresAuth: true, title: 'nav.overview' } },
@@ -158,8 +159,16 @@ const router = createRouter({
     routes,
 })
 
+const GUEST_ONLY = ['login', 'register', 'forgot-password', 'reset-password']
+
 router?.beforeEach((to, from, next) => {
-    if (to.matched.some(record => record.meta.requiresAuth)) {
+    // every navigation, incl. Back and a hand-edited hash; safeRedirect refuses guest pages, so no loop
+    if (GUEST_ONLY.includes(String(to.name)) && authStore().isAuthenticated) {
+        const target = safeRedirect(to.query.redirect)
+        // Back to a guest page from the target: abort so vue-router restores the URL (a same-page redirect leaves it on the guest hash)
+        if (from.matched.length && router.resolve(target).fullPath === from.fullPath) next(false)
+        else next(target)
+    } else if (to.matched.some(record => record.meta.requiresAuth)) {
         const store = authStore()
         const isAuthenticated = store.isAuthenticated
 

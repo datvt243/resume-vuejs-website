@@ -1,1 +1,0 @@
-import{e as o,k as t,q as a,x as r}from"./index-eik06275.js";const s={class:"dashboard"},d={__name:"PageDashboard",setup(c){return(n,_)=>{const e=a("router-view");return r(),o("div",s,[t(e)])}}};export{d as default};

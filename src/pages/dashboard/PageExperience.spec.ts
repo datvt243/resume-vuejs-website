@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest'
+import { describe, it, expect, vi, afterEach } from 'vitest'
 import { ref, reactive } from 'vue'
 import { mount } from '@vue/test-utils'
 import { setActivePinia, createPinia } from 'pinia'
@@ -112,3 +112,87 @@ describe('PageExperience — #442 no manual order', () => {
     })
 })
 
+
+describe('PageExperience — #559 copy title / description from the view', () => {
+    // the view shows the list's own object, so restore it only after the test is done with it
+    const saved = { ...breakEntry }
+    const clipboard = Object.getOwnPropertyDescriptor(navigator, 'clipboard')
+    afterEach(() => {
+        if (clipboard) Object.defineProperty(navigator, 'clipboard', clipboard)
+        else delete (navigator as any).clipboard
+        Object.keys(breakEntry).forEach(k => delete breakEntry[k])
+        Object.assign(breakEntry, saved)
+    })
+    const setup = async (entry: Record<string, any>, writeText = vi.fn().mockResolvedValue(undefined)) => {
+        Object.keys(breakEntry).forEach(k => delete breakEntry[k])
+        Object.assign(breakEntry, entry)
+        Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+        const toast = vi.fn()
+        setActivePinia(createPinia())
+        const w = mount(PageExperience, { global: { stubs, plugins: [i18n], provide: { toast } } })
+        await w.find('.view').trigger('click')
+        const copy = async (which: string) => {
+            await w.find(`[data-copy="${which}"]`).trigger('click')
+            await new Promise(r => setTimeout(r))
+        }
+        return { w, writeText, toast, copy }
+    }
+
+    it('copies the job title (position only) and shows a success toast', async () => {
+        const { writeText, toast, copy } = await setup({ _id: 'j1', position: 'Dev', company: 'Acme', startDate: 1641038400000 })
+        await copy('copyTitle')
+        expect(writeText).toHaveBeenCalledWith('Dev')
+        expect(toast).toHaveBeenCalledWith({ message: i18n.global.t('common.copied'), bg: 'success' })
+    })
+
+    it('copies the career-break title exactly as the modal shows it', async () => {
+        const { w, writeText, copy } = await setup({ ...breakEntry })
+        await copy('copyTitle')
+        expect(writeText).toHaveBeenCalledWith(w.findAll('h2')[1].text())
+        expect(writeText.mock.calls[0][0]).toContain('Du lịch')
+    })
+
+    it('copies the shown description language as plain text, with fallback', async () => {
+        const { formLang } = useFormLang()
+        formLang.value = 'vi'
+        try {
+            const a = await setup({ ...breakEntry, description: { vi: '<p>Mô tả</p>', en: '<p>Desc</p>' } })
+            await a.copy('copyDescription')
+            expect(a.writeText).toHaveBeenLastCalledWith('Mô tả')
+            await a.w.find('[role="radiogroup"] [data-lang="en"]').trigger('click')
+            await a.copy('copyDescription')
+            expect(a.writeText).toHaveBeenLastCalledWith('Desc')
+
+            const b = await setup({ ...breakEntry, description: { vi: '<p>Mô tả</p>', en: '' } })
+            await b.copy('copyDescription')
+            expect(b.writeText).toHaveBeenLastCalledWith('Mô tả')
+
+            formLang.value = 'vi'
+            const c = await setup({ ...breakEntry, description: { vi: '<p>A &amp; B</p><ul><li>x</li><li>y</li></ul>', en: '' } })
+            await c.copy('copyDescription')
+            expect(c.writeText).toHaveBeenLastCalledWith('A & B\n- x\n- y')
+
+            const d = await setup({ ...breakEntry, description: { vi: '<ul><li>Lead<ul><li>Hiring</li></ul></li></ul>', en: '' } })
+            await d.copy('copyDescription')
+            expect(d.writeText).toHaveBeenLastCalledWith('- Lead\n- Hiring')
+
+            const e = await setup({ ...breakEntry, description: { vi: 'R&D team', en: '' } })
+            await e.copy('copyDescription')
+            expect(e.writeText).toHaveBeenLastCalledWith('R&D team')
+        } finally {
+            formLang.value = 'vi'
+        }
+    })
+
+    it('hides the description button when both languages are empty', async () => {
+        const { w } = await setup({ ...breakEntry, description: { vi: '', en: '' } })
+        expect(w.find('[data-copy="copyDescription"]').exists()).toBe(false)
+        expect(w.find('[data-copy="copyTitle"]').exists()).toBe(true)
+    })
+
+    it('shows an error toast when the clipboard rejects', async () => {
+        const { toast, copy } = await setup({ ...breakEntry }, vi.fn().mockRejectedValue(new Error('denied')))
+        await copy('copyTitle')
+        expect(toast).toHaveBeenCalledWith({ message: i18n.global.t('common.copyFailed'), bg: 'danger' })
+    })
+})

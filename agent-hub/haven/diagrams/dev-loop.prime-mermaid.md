@@ -75,7 +75,6 @@ flowchart TD
 | Node | State | Notes |
 |---|---|---|
 | `issue-122-ai-cv-suggestions-pending` | PENDING | Operator (2026-10-05): "#122 chuyển status thành PENDING". Deliberately deferred, not started — waiting on an owner decision: shared app AI key vs BYOK (BYOK needs new two-way encryption on the backend; only `bcrypt` exists today) + a consent checkbox for sending CV data out. Checked: no branch/PR/evidence for #122; backend `origin/staging` (`f05930a`) has no AI-provider code. Partly overlapped by #159's non-AI JD keyword match. GitHub label `status: pending` applied. Evidence: `evidence/implementer/2026-10-05-issue-122-158-status-rows.md`. |
-| `issue-453-454-owner-visit-pagination` | SEALED | 2026-11-24 — archived, see dev-loop-archive.md. Evidence: `evidence/verifier/2026-11-24/issue-453-454-owner-visit-pagination-seal.md` |
 | `issue-509-410-min-wage-project-link` | SEALED | 2026-11-24 — archived, see dev-loop-archive.md. Evidence: `evidence/verifier/2026-11-24/issue-509-410-min-wage-project-link-seal.md` |
 | `issue-442-406-cv-section-order` | SEALED | 2026-11-24 — archived, see dev-loop-archive.md. Evidence: `evidence/verifier/2026-11-24/issue-442-406-cv-section-order-seal-round2.md` |
 | `issue-440-cv-skills-languages` | SEALED | 2026-11-24 — archived, see dev-loop-archive.md. Evidence: evidence/verifier/2026-11-24/issue-440-cv-skills-languages-seal.md |
@@ -95,3 +94,4 @@ flowchart TD
 | `issue-534-ui-copy-consistency` | SEALED | 2026-12-06 — archived, see dev-loop-archive.md. Evidence: evidence/verifier/2026-12-06/issue-534-ui-copy-consistency-seal.md |
 | `issue-535-dashboard-landing` | SEALED | 2026-12-07 — archived, see dev-loop-archive.md. Evidence: `evidence/verifier/2026-12-07/issue-535-dashboard-landing-seal.md` |
 | `issue-537-ux-polish` | SEALED | 2026-12-07 — archived, see dev-loop-archive.md. Evidence: `evidence/verifier/2026-12-07/issue-537-ux-polish-seal.md` |
+| `issue-559-experience-view-copy` | SEALED | 2026-12-08 — archived, see dev-loop-archive.md. Evidence: `evidence/verifier/2026-12-08/issue-559-experience-view-copy-seal.md` |

@@ -378,3 +378,4 @@
 | `issue-535-dashboard-landing` | SEALED | #535 land on the Dashboard after login + router guest guard (operator Q8/Q9). Evidence: `evidence/implementer/2026-12-07/issue-535-dashboard-landing-plan.md` |
 
 | `issue-537-ux-polish` | SEALED | #537 UX polish (footer credit, slug label, Frm* attr leak, date-picker aria-invalid, Views KPI time frame, mobile KPI grid). Criteria: `doctrine/features/ux-polish-537.md` → Acceptance criteria. Branch `feature/issue-537-ux-polish-footer`. Evidence: `evidence/implementer/2026-12-07/issue-537-ux-polish-plan.md` |
+| `issue-559-experience-view-copy` | SEALED | #559 copy title / description buttons in the Experience View modal — Behavior #14 of `doctrine/features/cv-timeline-sections.md`. Branch `feature/issue-559-experience-view-copy`. Evidence: `evidence/implementer/2026-12-08/issue-559-experience-view-copy-plan.md` |

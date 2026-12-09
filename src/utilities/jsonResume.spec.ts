@@ -45,6 +45,26 @@ describe('htmlToText', () => {
         expect(htmlToText('  plain  ')).toBe('plain')
         expect(htmlToText('')).toBe('')
     })
+
+    it('#561 decodes entities without tags, keeps plain line breaks, drops style/script', () => {
+        expect(htmlToText('R&amp;D team')).toBe('R&D team')
+        expect(htmlToText('line 1\nline 2')).toBe('line 1\nline 2')
+        expect(htmlToText('<style>p{margin:0}</style><p>Led <b>team</b></p><script>alert(1)</script>')).toBe('Led team')
+    })
+
+    it('#561 list markers: "- " and numbered items, indented per nesting level', () => {
+        const html = '<p>Intro</p><ol start="3"><li>A</li><li>B<ul><li>b1<br>more</li></ul></li></ol>'
+        expect(htmlToText(html)).toBe('Intro\nA\nB\nb1\nmore')
+        expect(htmlToText(html, true)).toBe('Intro\n3. A\n4. B\n  - b1\n    more')
+        expect(htmlToText('<ul><li><p>Lead</p><p>Hiring</p></li></ul><p>After</p>', true)).toBe('- Lead\n  Hiring\nAfter')
+        expect(htmlToText('<ol start="0"><li>Zero</li></ol>', true)).toBe('0. Zero')
+    })
+
+    it('#561 keeps <pre> line breaks, splits table cells, keeps a literal "<" in tag-less text', () => {
+        expect(htmlToText('<pre><code>line1\n  line2</code></pre>')).toBe('line1\nline2')
+        expect(htmlToText('<table><tr><td>Role</td><td>Lead</td></tr></table>')).toBe('Role\nLead')
+        expect(htmlToText('Team <ten people')).toBe('Team <ten people')
+    })
 })
 
 describe('toJsonResume', () => {

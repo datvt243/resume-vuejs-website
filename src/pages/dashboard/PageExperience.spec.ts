@@ -145,11 +145,35 @@ describe('PageExperience — #559 copy title / description from the view', () =>
         expect(toast).toHaveBeenCalledWith({ message: i18n.global.t('common.copied'), bg: 'success' })
     })
 
-    it('copies the career-break title exactly as the modal shows it', async () => {
-        const { w, writeText, copy } = await setup({ ...breakEntry })
-        await copy('copyTitle')
-        expect(writeText).toHaveBeenCalledWith(w.findAll('h2')[1].text())
-        expect(writeText.mock.calls[0][0]).toContain('Du lịch')
+    it('#561 copies the career-break type shown beside the button, in the view language', async () => {
+        const { formLang } = useFormLang()
+        const uiLocale = i18n.global.locale.value
+        const contentLang = formLang.value
+        formLang.value = 'vi'
+        i18n.global.locale.value = 'vi'
+        try {
+            const { w, writeText, copy } = await setup({ ...breakEntry, description: { vi: '<p>Mô tả</p>', en: '<p>Desc</p>' } })
+            await copy('copyTitle')
+            expect(writeText).toHaveBeenLastCalledWith('Du lịch')
+            await w.find('[role="radiogroup"] [data-lang="en"]').trigger('click')
+            expect(w.find('[data-copy="copyTitle"]').element.parentElement?.textContent).toContain('Travel')
+            expect(w.findAll('h2')[1].text()).toBe('Career break — Travel')
+            await copy('copyTitle')
+            expect(writeText).toHaveBeenLastCalledWith('Travel')
+            await copy('copyDescription')
+            expect(writeText).toHaveBeenLastCalledWith('Desc')
+        } finally {
+            formLang.value = contentLang
+            i18n.global.locale.value = uiLocale
+        }
+    })
+
+    it('#561 has no title button when the row shows no title (no break type, or empty position)', async () => {
+        const a = await setup({ ...breakEntry, careerBreakType: '' })
+        expect(a.w.find('[data-copy="copyTitle"]').exists()).toBe(false)
+        const b = await setup({ _id: 'j2', position: '', company: 'Acme', startDate: 1641038400000 })
+        expect(b.w.find('[data-copy="copyTitle"]').exists()).toBe(false)
+        expect(b.w.text()).toContain('Acme')
     })
 
     it('copies the shown description language as plain text, with fallback', async () => {
@@ -174,7 +198,15 @@ describe('PageExperience — #559 copy title / description from the view', () =>
 
             const d = await setup({ ...breakEntry, description: { vi: '<ul><li>Lead<ul><li>Hiring</li></ul></li></ul>', en: '' } })
             await d.copy('copyDescription')
-            expect(d.writeText).toHaveBeenLastCalledWith('- Lead\n- Hiring')
+            expect(d.writeText).toHaveBeenLastCalledWith('- Lead\n  - Hiring')
+
+            const o = await setup({ ...breakEntry, description: { vi: '<ol><li>One</li><li>Two<ul><li>Sub</li></ul></li></ol>', en: '' } })
+            await o.copy('copyDescription')
+            expect(o.writeText).toHaveBeenLastCalledWith('1. One\n2. Two\n  - Sub')
+
+            const s = await setup({ ...breakEntry, description: { vi: '<style>p{margin:0}</style><p>Led team</p><script>x()</script>', en: '' } })
+            await s.copy('copyDescription')
+            expect(s.writeText).toHaveBeenLastCalledWith('Led team')
 
             const e = await setup({ ...breakEntry, description: { vi: 'R&D team', en: '' } })
             await e.copy('copyDescription')

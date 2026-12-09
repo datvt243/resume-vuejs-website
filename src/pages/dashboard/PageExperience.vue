@@ -13,7 +13,9 @@ import { ref, computed } from 'vue'
 import { useCandidate } from '@/composables/useCandidate'
 import { useDocument } from '@/composables/useDocument'
 import { useFormLang } from '@/composables/useFormLang'
+import { useHelper } from '@/composables/useHelper'
 import { localizedToForm, localizedFromForm, formatDate, getLocalizedText, sanitizeHtml } from '@/utilities/index'
+import { htmlToText } from '@/utilities/jsonResume'
 import { t } from '@/i18n'
 
 import model, { experienceTitle, careerBreakPayload, CAREER_BREAK_TYPES } from '@/models/experience.model.ts'
@@ -134,6 +136,24 @@ const viewDate = computed(() => {
 const { formLang } = useFormLang()
 const VIEW_LANGS = ['vi', 'en']
 const viewDescription = computed(() => sanitizeHtml(getLocalizedText(viewDoc.value.description, formLang.value)))
+const viewTitle = computed(() => viewDoc.value.position || experienceTitle(viewDoc.value, formLang.value))
+// the text beside the copy-title button, so the button copies exactly what the row shows
+const viewTitleText = computed(() =>
+    viewDoc.value.isCareerBreak ? CAREER_BREAK_TYPES[viewDoc.value.careerBreakType]?.[formLang.value] || '' : viewDoc.value.position || '',
+)
+// plain text for job-application forms
+const viewDescriptionText = computed(() => htmlToText(viewDescription.value, true))
+
+const { toast } = useHelper()
+async function copyText(text) {
+    try {
+        await navigator.clipboard.writeText(text)
+        toast?.({ message: t('common.copied'), bg: 'success' })
+    } catch {
+        // no navigator.clipboard (non-secure context) lands here too, as a TypeError
+        toast?.({ message: t('common.copyFailed'), bg: 'danger' })
+    }
+}
 
 function showModalViewDoc(doc) {
     viewDoc.value = doc
@@ -219,7 +239,7 @@ function showModalDuplicateDoc(doc) {
         </div>
     </Modal>
 
-    <Modal ref="refViewModal" :title="viewDoc.position || experienceTitle(viewDoc)">
+    <Modal ref="refViewModal" :title="viewTitle">
         <div class="mb-4 inline-flex rounded bg-surface-2 p-0.5" role="radiogroup" :aria-label="$t('form.contentLang')">
             <button
                 v-for="l in VIEW_LANGS"
@@ -236,19 +256,21 @@ function showModalDuplicateDoc(doc) {
             </button>
         </div>
         <dl class="m-0 grid gap-x-4 gap-y-3 sm:grid-cols-4">
-            <template v-if="viewDoc.isCareerBreak">
-                <dt class="text-sm text-fg-3">{{ $t('field.careerBreakType') }}</dt>
-                <dd class="m-0 sm:col-span-3 text-sm text-fg">{{ CAREER_BREAK_TYPES[viewDoc.careerBreakType]?.[$i18n.locale] || '—' }}</dd>
-            </template>
-            <template v-else>
-                <dt class="text-sm text-fg-3">{{ $t('field.position') }}</dt>
-                <dd class="m-0 sm:col-span-3 text-sm text-fg">{{ viewDoc.position }}</dd>
+            <dt class="text-sm text-fg-3">{{ $t(viewDoc.isCareerBreak ? 'field.careerBreakType' : 'field.position') }}</dt>
+            <dd class="m-0 flex items-center gap-1 sm:col-span-3 text-sm text-fg">
+                {{ viewTitleText || (viewDoc.isCareerBreak ? '—' : '') }}
+                <Button v-if="viewTitleText" type="ghost" size="sm" icon="fa-solid fa-copy" :aria-label="$t('crud.experience.copyTitle')" :title="$t('crud.experience.copyTitle')" data-copy="copyTitle" @click="copyText(viewTitleText)" />
+            </dd>
+            <template v-if="!viewDoc.isCareerBreak">
                 <dt class="text-sm text-fg-3">{{ $t('field.companyName') }}</dt>
                 <dd class="m-0 sm:col-span-3 text-sm text-fg">{{ viewDoc.company }}</dd>
             </template>
             <dt class="text-sm text-fg-3">{{ $t('field.startDate') }} - {{ $t('field.endDate') }}</dt>
             <dd class="m-0 sm:col-span-3 text-sm tabular-nums text-fg">{{ viewDate }}</dd>
-            <dt class="text-sm text-fg-3">{{ $t('field.description') }}</dt>
+            <dt class="flex items-start gap-1 text-sm text-fg-3">
+                {{ $t('field.description') }}
+                <Button v-if="viewDescriptionText" type="ghost" size="sm" icon="fa-solid fa-copy" :aria-label="$t('crud.experience.copyDescription')" :title="$t('crud.experience.copyDescription')" data-copy="copyDescription" @click="copyText(viewDescriptionText)" />
+            </dt>
             <dd class="post-content m-0 sm:col-span-3 break-words text-sm text-fg" v-html="viewDescription"></dd>
         </dl>
         <template #footer>

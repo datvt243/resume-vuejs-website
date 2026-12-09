@@ -31,17 +31,61 @@ export const fromIsoDate = (value: unknown): number | null => {
     return Number.isNaN(d.getTime()) ? null : d.getTime()
 }
 
-/** CKEditor HTML → plain text, keeping paragraph/list breaks as newlines. */
-export const htmlToText = (html: string): string => {
+const SKIP_TAGS = new Set(['SCRIPT', 'STYLE', 'TEMPLATE', 'NOSCRIPT'])
+const BLOCK_TAGS = /^(P|DIV|H[1-6]|UL|OL|LI|BLOCKQUOTE|TABLE|TR|TD|TH)$/
+
+/**
+ * CKEditor HTML → plain text: one line per paragraph/list item, entities decoded, <style>/<script> dropped.
+ * `listMarkers` prefixes items with "- " or "1. ", indented two spaces per nesting level.
+ */
+export const htmlToText = (html: string, listMarkers = false): string => {
     if (!html) return ''
-    if (!/<[a-z][\s\S]*>/i.test(html)) return html.trim()
-    const withBreaks = html.replace(/<\/(p|div|li|h[1-6])>|<br\s*\/?>/gi, '\n')
-    const doc = new DOMParser().parseFromString(withBreaks, 'text/html')
-    return (doc.body.textContent || '')
-        .split('\n')
-        .map(line => line.trim())
-        .filter(Boolean)
-        .join('\n')
+    // tag-less text: keep its line breaks and any literal "<", only decode entities
+    const source = /<[a-z][\s\S]*>/i.test(html) ? html : html.replace(/</g, '&lt;').replace(/\r?\n/g, '<br>')
+    const doc = new DOMParser().parseFromString(source, 'text/html')
+    const lines: string[] = []
+    let text = ''
+    let prefix = ''
+    const flush = () => {
+        const line = text.replace(/\s+/g, ' ').trim()
+        text = ''
+        if (!line) return
+        lines.push(prefix + line)
+        // later lines of the same list item line up under its text
+        prefix = ' '.repeat(prefix.length)
+    }
+    const walk = (node: Node, depth: number) => {
+        node.childNodes.forEach(child => {
+            if (child.nodeType === 3) text += child.textContent
+            if (child.nodeType !== 1) return
+            const el = child as Element
+            if (SKIP_TAGS.has(el.tagName)) return
+            if (el.tagName === 'BR') return flush()
+            if (el.tagName === 'PRE') {
+                flush()
+                for (const line of (el.textContent || '').split('\n')) {
+                    text = line
+                    flush()
+                }
+                return
+            }
+            if (!BLOCK_TAGS.test(el.tagName)) return walk(el, depth)
+            flush()
+            if (el.tagName === 'LI' && listMarkers) {
+                const list = el.parentElement
+                const index = list ? Array.from(list.children).filter(c => c.tagName === 'LI').indexOf(el) : 0
+                const start = Number(list?.getAttribute('start') ?? 1)
+                const marker = list?.tagName === 'OL' ? `${(Number.isFinite(start) ? start : 1) + index}. ` : '- '
+                prefix = '  '.repeat(Math.max(depth - 1, 0)) + marker
+            }
+            walk(el, depth + (el.tagName === 'UL' || el.tagName === 'OL' ? 1 : 0))
+            flush()
+            if (el.tagName === 'LI') prefix = ''
+        })
+    }
+    walk(doc.body, 0)
+    flush()
+    return lines.join('\n')
 }
 
 const compact = <T extends AnyRecord>(obj: T): T => {

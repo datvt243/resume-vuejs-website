@@ -78,6 +78,8 @@ const vi = {
         comingSoon: 'Sắp ra mắt',
         pageOf: 'Trang {page} / {pageCount}',
         rowRange: '{from}–{to} trong {total}',
+        copied: 'Đã sao chép',
+        copyFailed: 'Không sao chép được. Hãy chọn nội dung và sao chép thủ công.',
         optional: '(không bắt buộc)',
     },
     form: {
@@ -300,6 +302,8 @@ const vi = {
         },
         experience: {
             title: 'Kinh nghiệm làm việc',
+            copyTitle: 'Sao chép tiêu đề',
+            copyDescription: 'Sao chép mô tả',
             add: 'Thêm kinh nghiệm',
             addBreak: 'Thêm khoảng nghỉ việc',
             chooseType: 'Bạn muốn thêm gì?',
@@ -685,6 +689,8 @@ const en: typeof vi = {
         comingSoon: 'Coming soon',
         pageOf: 'Page {page} of {pageCount}',
         rowRange: '{from}–{to} of {total}',
+        copied: 'Copied',
+        copyFailed: 'Couldn\'t copy. Select the text and copy it manually.',
         optional: '(optional)',
     },
     form: {
@@ -907,6 +913,8 @@ const en: typeof vi = {
         },
         experience: {
             title: 'Work experience',
+            copyTitle: 'Copy title',
+            copyDescription: 'Copy description',
             add: 'Add experience',
             addBreak: 'Add career break',
             chooseType: 'What would you like to add?',

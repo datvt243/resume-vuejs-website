@@ -145,13 +145,31 @@ disable-model-invocation: true
    reason, no SEAL to ship. (Each REOPEN round already has its own logged
    line from step 3/verify_seal — grep the node's slug in
    `worker-runs.log` to see the full retry history.)
-6. **On SEAL**: print exactly this report, nothing else (no diff, no
+6. **On SEAL**: first set the issue's GitHub Project status to
+   `done-dev`, for each project linked to the repo:
+   1. Projects: `gh repo view --json projectsV2 -q '.projectsV2.Nodes[]
+      | "\(.number) \(.id)"'`. None → `project: none linked`, skip.
+   2. Status option: `gh project field-list <num> --owner <owner>
+      --format json` → field `Status`, its option named `done-dev`
+      (case-insensitive). Missing → `project: <num> has no done-dev
+      status`, skip that project — never create or rename options.
+   3. Item: `gh project item-list <num> --owner <owner> --limit 1000
+      --format json` → item whose `content.number` is `<n>`. Not on the
+      board → `gh project item-add <num> --owner <owner> --url <url>
+      --format json` and take its `id`.
+   4. `gh project item-edit --id <item> --project-id <project id>
+      --field-id <field id> --single-select-option-id <option id>`.
+   Any `gh` failure (e.g. token missing the `project` scope → `gh auth
+   refresh -h github.com -s project`) → put the real error on the
+   `project:` line. It never undoes the SEAL or blocks `--ship`.
+   Then print exactly this report, nothing else (no diff, no
    recap of the work — the evidence note has it):
    ```
    ✅ SEALED <slug> — <task>
    issue #<n> <url> · branch <branch>
    evidence: <note path>[, <note path>…]
    spawns: verifier <N> (<F> fresh, <R> resumed), REOPEN <k>
+   project: <num> → done-dev | <why skipped / real error>
    next: /ship "<task>"
    ```
    `spawns:` is read back from
@@ -210,6 +228,7 @@ verifier manifests declare | `SealedOnly`/`NoForce`/`ReadBackBeforeClaim`
 | Implementer reports `blocked` on pass 1 | Stop immediately, report the blocker — don't loop |
 | Retry limit reached still REOPEN | Stop, report attempt count + latest REOPEN reason, hand back to the user |
 | `SendMessage` resume of the verifier fails on a REOPEN round | Fresh verifier spawn as in step 3 — never verify inline |
+| Project status update fails on SEAL (no linked project, no `done-dev` option, missing `project` scope, etc.) | Report it on the `project:` line — the SEAL stands, `--ship` still runs |
 | Verifier can't find the evidence note from pass 1 | Stop, report — don't guess what pass 1 did |
 | `--ship` passed but the loop stopped on `blocked`/`failed`/retry-limit (no SEAL) | Don't call `/ship` — there's nothing sealed to ship |
 | `--ship` passed, SEAL reached, but `/ship` itself then refuses (e.g. push rejected, or a project-specific guard in a hand-patched `/ship`) | Report `/ship`'s real failure — the SEAL from step 6 still stands, only the ship step failed |

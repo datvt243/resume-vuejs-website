@@ -381,3 +381,5 @@
 | `issue-559-experience-view-copy` | SEALED | #559 copy title / description buttons in the Experience View modal — Behavior #14 of `doctrine/features/cv-timeline-sections.md`. Branch `feature/issue-559-experience-view-copy`. Evidence: `evidence/implementer/2026-12-08/issue-559-experience-view-copy-plan.md` |
 
 | `issue-561-experience-view-copy-fixes` | SEALED | 2026-12-08 — #561: copy title = text beside it, in view `formLang`; `htmlToText` always via DOMParser (drops style/script, decodes entities, ol numbers + nested indent with markers); copy buttons `action`. Acceptance: `npm run test` green incl. new cases in `PageExperience.spec.ts` + `jsonResume.spec.ts`; `npm run build`, `npm run lint` clean; `npm run typecheck` ≤ 75 errors, none in touched files. Notes: `evidence/implementer/2026-12-08/issue-561-experience-view-copy-fixes-plan.md` |
+
+| `issue-565-current-entry-enddate` | SEALED | #565 — omit endDate when "current" ticked (Experience/career break, Education, Project). Evidence: `evidence/implementer/2026-12-13/issue-565-current-entry-enddate-plan.md` |

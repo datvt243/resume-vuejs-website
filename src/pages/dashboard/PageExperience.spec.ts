@@ -96,11 +96,12 @@ describe('PageExperience — experience or career break', () => {
         }
     })
 
-    it('sends endDate null when "currently working" is checked', async () => {
+    it('omits endDate (API rejects null, #565) when "currently working" is checked', async () => {
         const w = mountPage()
         await w.find('.exp').trigger('click')
         await w.findComponent(VeeForm).props('submitFn')({ _id: 'e1', startDate: 1641038400000, endDate: 1657022400000, isCurrent: true })
-        expect(updateDoc.mock.calls[0][0]).toMatchObject({ endDate: null, isCurrent: true })
+        expect(updateDoc.mock.calls[0][0]).toMatchObject({ isCurrent: true })
+        expect(updateDoc.mock.calls[0][0]).not.toHaveProperty('endDate')
     })
 })
 

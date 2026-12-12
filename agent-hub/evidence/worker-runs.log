@@ -49,3 +49,4 @@
 2026-12-07T00:00:00Z role=verifier outcome=SEAL node=issue-537-ux-polish rerun=none spawn=fresh hub_bytes_before=103482 hub_bytes_after=  103090
 2026-12-08T03:53:18Z role=verifier outcome=SEAL node=issue-559-experience-view-copy rerun=none spawn=fresh hub_bytes_before=103090 hub_bytes_after=103078
 2026-12-08T05:30:41Z role=verifier outcome=SEAL node=issue-561-experience-view-copy-fixes rerun=none spawn=fresh hub_bytes_before=103629 hub_bytes_after=103078
+2026-12-12T17:15:48Z role=verifier outcome=SEAL node=issue-565-current-entry-enddate rerun=none spawn=fresh hub_bytes_before=103078 hub_bytes_after=103603

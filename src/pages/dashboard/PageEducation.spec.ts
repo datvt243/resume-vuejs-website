@@ -39,11 +39,12 @@ const stubs = {
 }
 
 describe('PageEducation — save payload', () => {
-    it('sends endDate null when "current" is checked', async () => {
+    it('omits endDate (API rejects null, #565) when "current" is checked', async () => {
         setActivePinia(createPinia())
         const w = mount(PageEducation, { global: { stubs, plugins: [i18n] } })
         await w.findComponent(VeeForm).props('submitFn')({ _id: 'x1', startDate: 1641038400000, endDate: 1657022400000, isCurrent: true })
-        expect(updateDoc.mock.calls[0][0]).toMatchObject({ endDate: null, isCurrent: true })
+        expect(updateDoc.mock.calls[0][0]).toMatchObject({ isCurrent: true })
+        expect(updateDoc.mock.calls[0][0]).not.toHaveProperty('endDate')
     })
 })
 

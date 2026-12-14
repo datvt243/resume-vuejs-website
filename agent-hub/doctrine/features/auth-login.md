@@ -2,7 +2,7 @@
 
 - Status: verified — confirmed by operator 2026-11-07, see `evidence/analyst/2026-11-07/auth-login-spec.md`
 - Source: backfill from code
-- Last verified: 34abbe4
+- Last verified: 0f868ff
 - Issues: #422, #424, #425, #426, #427, #428, #459, #528, #529, #535
 - Anchors: `src/pages/auth/PageLogin.vue`, `src/pages/auth/PageRegister.vue`, `src/services/auth.ts`, `src/stores/auth.ts`, `src/services/axios.ts`, `src/routers/index.ts`, `src/composables/useAuthRedirect.ts`, `src/pages/_layouts/Header.vue`
 

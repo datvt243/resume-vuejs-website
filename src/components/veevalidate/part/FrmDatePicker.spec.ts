@@ -6,7 +6,9 @@ import FrmDatePicker from './FrmDatePicker.vue'
 
 describe('FrmDatePicker', () => {
     it('points its label at the real date input and labels the clear button in the UI language', async () => {
-        const wrapper = mount(FrmDatePicker, { props: { name: 'startDate', label: 'field.startDate' }, global: { stubs: { FontAwesomeIcon: true } } })
+        // the clear button only shows with a value set
+        const Host = { setup: () => { useForm({ initialValues: { startDate: 1641038400000 } }); return () => h(FrmDatePicker, { name: 'startDate', label: 'field.startDate' }) } }
+        const wrapper = mount(Host, { global: { stubs: { FontAwesomeIcon: true } } })
         await flushPromises()
         const label = wrapper.find('label')
 
@@ -29,5 +31,31 @@ describe('FrmDatePicker', () => {
         form!.setFieldError('startDate', undefined)
         await flushPromises()
         expect(input().attributes('aria-invalid')).toBeUndefined()
+    })
+
+    it('shows an empty value as empty, not as today, and clearing sets it back to empty (#569)', async () => {
+        let form: ReturnType<typeof useForm>
+        const Host = { setup: () => { form = useForm({ initialValues: { endDate: null } }); return () => h(FrmDatePicker, { name: 'endDate', label: 'field.endDate', monthPicker: true }) } }
+        const wrapper = mount(Host, { global: { stubs: { FontAwesomeIcon: true } } })
+        await flushPromises()
+        expect((wrapper.find('#dp-input-endDate').element as HTMLInputElement).value).toBe('')
+        expect(form!.values.endDate).toBeNull()
+
+        form!.setFieldValue('endDate', 1641038400000)
+        await flushPromises()
+        expect((wrapper.find('#dp-input-endDate').element as HTMLInputElement).value).toBe('01/2022')
+        await wrapper.find('[aria-label="Xóa ngày"]').trigger('click')
+        await flushPromises()
+        expect(form!.values.endDate).toBeNull()
+    })
+
+    it('does not flag an End date reset to empty before the user acts', async () => {
+        let form: ReturnType<typeof useForm>
+        const Host = { setup: () => { form = useForm({ initialValues: { endDate: 1641038400000 }, validationSchema: { endDate: (v: unknown) => (v ? true : 'validation.required') } }); return () => h(FrmDatePicker, { name: 'endDate', label: 'field.endDate', monthPicker: true }) } }
+        const wrapper = mount(Host, { global: { stubs: { FontAwesomeIcon: true } } })
+        await flushPromises()
+        form!.resetForm({ values: { endDate: null } })
+        await flushPromises()
+        expect(wrapper.find('#endDate-error').exists()).toBe(false)
     })
 })

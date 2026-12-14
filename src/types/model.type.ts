@@ -131,16 +131,29 @@ export const defaultDate = function (props: Part): modelItem {
         col: props?.col || 'col-md-12',
     }
 }
-export const defaultDateStartEnd = function (isMonthPicker = false): modelItem[] {
+/**
+ * End date that starts empty (a prefilled future date got saved unnoticed): required and after Start date
+ * unless the entry's "current" box (`currentField`) is checked — then it may stay empty and the page omits it.
+ */
+export const endDateValid = (currentField: string) => (yup: any) =>
+    yup
+        .number()
+        // '' / null from an empty or cleared picker → undefined, so required() reports it instead of a NaN type error
+        .transform((v: number, orig: unknown) => (orig === '' || orig == null || Number.isNaN(v) ? undefined : v))
+        .when(currentField, {
+            is: true,
+            then: (s: any) => s.notRequired(),
+            otherwise: (s: any) =>
+                s.required(requiredMsg('field.endDate', true)).when('startDate', {
+                    // no Start date → its own required error, not a misleading "after Start date" here
+                    is: (start: unknown) => typeof start === 'number',
+                    then: (s: any) => s.min(yup.ref('startDate'), 'validation.endAfterStart'),
+                }),
+        })
+
+export const defaultDateStartEnd = function (isMonthPicker: boolean, currentField: string): modelItem[] {
     const _startLabel = 'field.startDate',
         _endLabel = 'field.endDate'
-
-    // endDate mặc định phải SAU startDate — trước đây cả 2 cùng dùng
-    // `+new Date()`, ở monthPicker mode 2 giá trị luôn bị làm tròn về
-    // cùng tháng/năm, khiến backend từ chối "endDate phải lớn hơn
-    // startDate" ngay khi tạo mới mà chưa hề đụng tới 2 field này
-    const _defaultEndDate = new Date()
-    _defaultEndDate.setMonth(_defaultEndDate.getMonth() + 1)
 
     return [
         {
@@ -157,10 +170,10 @@ export const defaultDateStartEnd = function (isMonthPicker = false): modelItem[]
             name: 'endDate',
             label: _endLabel,
             type: 'date',
-            valid: yup => yup.number().required(requiredMsg(_endLabel, true)).min(yup.ref('startDate'), 'validation.endAfterStart'),
+            valid: endDateValid(currentField),
             col: 'col-md-6',
             convertTo: 'date',
-            default: +_defaultEndDate,
+            default: null,
             ...(isMonthPicker && { monthPicker: true }),
         },
     ]

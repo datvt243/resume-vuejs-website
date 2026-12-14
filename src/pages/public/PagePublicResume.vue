@@ -60,6 +60,11 @@ const lang = computed(() => resolveCvLang(route.query.lang))
 // watched, not onMounted: the router reuses this component when only the slug changes
 watch(() => route.params.slug, load, { immediate: true })
 
+function showNotFound(identifier) {
+    notFound.value = true
+    if (route.params.slug === identifier) setPageTitle(t('publicResume.notFound'))
+}
+
 async function load(identifier) {
     loading.value = true
     notFound.value = false
@@ -80,7 +85,7 @@ async function load(identifier) {
             },
         })
         if (!res?.success || !res?.data) {
-            notFound.value = true
+            showNotFound(identifier)
             return
         }
         data.value = res.data
@@ -98,7 +103,7 @@ async function load(identifier) {
             _axios({ method: 'post', customURL: `api/me/${identifier}/visit`, data: { referrer: document.referrer } }).catch(() => {})
         }
     } catch {
-        notFound.value = true
+        showNotFound(identifier)
     } finally {
         loading.value = false
     }

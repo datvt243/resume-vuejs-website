@@ -47,6 +47,7 @@ const formFields = [
     {
         name: 'repassword',
         label: 'auth.confirmPassword',
+        placeholder: 'auth.confirmPasswordPlaceholder',
         type: 'password',
         autocomplete: 'new-password',
         valid: yup =>

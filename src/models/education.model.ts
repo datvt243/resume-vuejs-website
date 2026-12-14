@@ -24,7 +24,7 @@ const MODEL: modelItem[] = [
         valid: yup => yup.string().max(255, withParams('validation.maxChars', { max: 255 })).required(requiredMsg('field.major')),
         default: '',
     }),
-    ...defaultDateStartEnd(true),
+    ...defaultDateStartEnd(true, 'isCurrent'),
     defaultCheckboxBoolean({ name: 'isCurrent', label: 'field.isStudying' }),
     ...withEnglish(defaultDescription({ name: 'description', label: 'field.description', required: false })),
 ]

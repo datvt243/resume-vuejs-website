@@ -143,17 +143,19 @@ describe('groupSkills', () => {
 })
 
 describe('formatSalaryRange', () => {
-    it('formats a range, equal ends as one number, one end with From/To, none as empty', async () => {
+    it('formats a range, equal ends as one number, one end with From/To, none as empty — with the VND/month unit (#569)', async () => {
         setUiLang('vi')
         await nextTick()
-        expect(formatSalaryRange(1000, 2000)).toBe('1.000 – 2.000')
-        expect(formatSalaryRange(1500, 1500)).toBe('1.500')
-        expect(formatSalaryRange(1000, null)).toBe('Từ 1.000')
+        expect(formatSalaryRange(1000, 2000)).toBe('1.000 – 2.000 VND/tháng')
+        expect(formatSalaryRange(1500, 1500)).toBe('1.500 VND/tháng')
+        expect(formatSalaryRange(25000000, 30000000)).toBe('25.000.000 – 30.000.000 VND/tháng')
+        expect(formatSalaryRange(1000, null)).toBe('Từ 1.000 VND/tháng')
         expect(formatSalaryRange(null, null)).toBe('')
         setUiLang('en')
         await nextTick() // i18n.global.locale follows uiLang through a watcher
-        expect(formatSalaryRange(null, 2000)).toBe('To 2,000')
-        expect(formatSalaryRange(1000, 2000)).toBe('1,000 – 2,000')
+        expect(formatSalaryRange(null, 2000)).toBe('To 2,000 VND/month')
+        expect(formatSalaryRange(1000, 2000)).toBe('1,000 – 2,000 VND/month')
+        expect(formatSalaryRange(25000000, 25000000)).toBe('25,000,000 VND/month')
         setUiLang('vi')
     })
 })

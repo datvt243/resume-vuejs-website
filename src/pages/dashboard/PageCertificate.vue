@@ -50,7 +50,9 @@ async function handleUpdate(values) {
      */
     const data = (val => {
         val.startDate = +new Date(val.startDate)
-        val.endDate = +new Date(val.endDate)
+        // like a "current" entry: no expiration → omit endDate, the API rejects null
+        if (val.isNoExpiration) delete val.endDate
+        else val.endDate = +new Date(val.endDate)
         !val.isNoExpiration && (val.isNoExpiration = false)
         return localizedFromForm(val, ['description'])
     })({ ...values })

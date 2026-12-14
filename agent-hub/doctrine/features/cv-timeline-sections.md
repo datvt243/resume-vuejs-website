@@ -1,7 +1,7 @@
 # Timeline sections: Experience, Education, Project
 
 - Status: verified — confirmed by operator 2026-11-07, see `evidence/analyst/2026-11-07/cv-timeline-sections-spec.md`
-- Last verified: 888cebb
+- Last verified: 1b5dc3b
 - Source: backfill from code
 - Issues: #57, #60, #400, #401, #402, #406, #442, #443, #444, #445, #446, #410, #559, datvt243/resume-nodejs-api#413, datvt243/resume-nodejs-api#414, datvt243/resume-nodejs-api#361
 - Anchors: `src/pages/dashboard/PageExperience.vue`, `src/pages/dashboard/PageEducation.vue`, `src/pages/dashboard/PageProject.vue`, `src/components/experience/ExperienceItem.vue`, `src/components/education/EducationItem.vue`, `src/components/project/ProjectItem.vue`, `src/components/global/ItemActions.vue`, `src/models/experience.model.ts`, `src/models/education.model.ts`, `src/models/project.model.ts`, `src/composables/useManualOrder.ts`, `src/composables/useFormLang.ts`, `src/composables/useCandidate.ts`, `src/composables/useDocument.ts`, `src/lib/swal.lib.js`, `src/components/cv/CvResumeLayout.vue`, `src/pages/dashboard/PagePreview.vue`, `src/utilities/jsonResume.ts`, `src/services/base.ts`
@@ -12,7 +12,7 @@ The candidate keeps a dated list of jobs (and career breaks), schools and projec
 ## Behavior
 Shared by all three pages (`/dashboard/experience`, `/dashboard/education`, `/dashboard/project`):
 1. The list loads once per session from `GET api/v1/<collection>/` (cached in the candidate store), sorted by start date, newest first; re-sorted after each save (new, edited or duplicated entry). Empty → empty state with "Add"; load failure → error + retry.
-2. "Add" (heading and empty state) opens a modal form. Save: no `_id` → `POST <collection>/create`, else `PUT <collection>/update`. Dates are sent as timestamps (ms); the "current" checkbox is sent as `false` when unchecked; the description is sent as `{ vi, en }`. On success the entry is added/replaced in the list and the modal closes; the API message shows as a toast.
+2. "Add" (heading and empty state) opens a modal form. Save: no `_id` → `POST <collection>/create`, else `PUT <collection>/update`. Dates are sent as timestamps (ms), except that the end date is left out when "current" is checked (#565 — the API rejects `null` and stores `null` itself); the "current" checkbox is sent as `false` when unchecked; the description is sent as `{ vi, en }`. On success the entry is added/replaced in the list and the modal closes; the API message shows as a toast.
 3. Each entry has Edit (modal pre-filled), Duplicate (modal pre-filled, title "Duplicate …", saving creates a NEW entry and leaves the original), and Delete (confirm dialog naming the entry, then `DELETE <collection>/delete/<id>`).
 4. Drag-and-drop reorder (a hint "drag to sort" above the list). The order is saved only in this browser: `localStorage['cv-manual-order:<collection>:<candidateId>']`. Entries not in the saved order (new ones) go to the end. *(Superseded by #12 for Education/Project and removed for Experience once #442 is sealed.)*
 
@@ -124,7 +124,7 @@ Per section:
 2. Newly saved or duplicated entries are appended to the end of the list until reload (the date sort runs only on load). Intended? → **Answer (operator 2026-11-07):** Bug: re-sort after save — #443
 3. Reordering is mouse drag only (HTML5 drag events) — no keyboard or touch alternative. Is that acceptable? → **Answer (operator 2026-11-07):** Intended (for now)
 4. Only Experience has the read-only "View" modal. Should Education and Project get one? → **Answer (operator 2026-11-07):** Change: Project #402, Education #444
-5. End date is sent as a timestamp even when "current" is checked (empty date becomes `NaN`/`0`). Should it be `null`? → **Answer (operator 2026-11-07):** Bug: send null — #445
+5. End date is sent as a timestamp even when "current" is checked (empty date becomes `NaN`/`0`). Should it be `null`? → **Answer (operator 2026-11-07):** Bug: send null — #445 → **Superseded (operator 2026-12-13, #565):** the API rejects `null` (400); leave `endDate` out instead
 6. Education requires a major of at least 3 characters (e.g. "IT" is rejected). Intended? → **Answer (operator 2026-11-07):** Bug: min 1 — #446, datvt243/resume-nodejs-api#414
 7. (#400) In the Experience View modal, should the career-break type label and the modal title ("Career break — <type>") follow the content VI | EN toggle, or stay in the UI language (header VI | EN) as they do today (`CAREER_BREAK_TYPES[...][$i18n.locale]`, `experienceTitle` default lang)? → **Answer (operator 2026-11-19):** Stay UI language — only the localized description follows the modal's content toggle.
 
@@ -166,3 +166,4 @@ Per section:
 | 2026-12-08 | Behavior #14 (draft): copy title / description buttons in Experience View modal; Q19–23 open | #559 | - |
 | 2026-12-08 | Q19–23 answered (operator defaults); Behavior #14 spec complete | operator answers | - |
 | 2026-12-08 | Behavior #8, #14: break type + modal title follow `formLang`; title button copies the text beside it; list numbering/indent in copied description | #561 — operator answers (Q: break title, list format; Button `action` stays neutral) | `issue-561-experience-view-copy-fixes` |
+| 2026-12-13 | Behavior #2 + Q5: end date omitted (not `null`) when "current" is checked | #565 — API Joi `endDate` rejects null; operator chose the frontend fix (AskUserQuestion) | `issue-565-current-entry-enddate` |

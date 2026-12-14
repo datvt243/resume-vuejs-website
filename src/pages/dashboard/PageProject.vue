@@ -78,7 +78,9 @@ async function handleUpdate(values) {
      */
     const data = (val => {
         val.startDate = +new Date(val.startDate)
-        val.endDate = val.isWorking ? null : +new Date(val.endDate)
+        // API (joi endDate = number > startDate) rejects null — omit it; display reads isWorking
+        if (val.isWorking) delete val.endDate
+        else val.endDate = +new Date(val.endDate)
         val.technology = val.technology?.split(',').map(s => s.trim()).filter(Boolean)
 
         !val.isWorking && (val.isWorking = false)

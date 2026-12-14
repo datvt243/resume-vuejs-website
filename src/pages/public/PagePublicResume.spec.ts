@@ -82,6 +82,22 @@ describe('PagePublicResume — visit tracking', () => {
         expect(axiosMock.mock.calls.some(([opt]) => opt.method === 'post')).toBe(false)
     })
 
+    it('titles the tab "profile not found" when the slug matches nobody, the name when it does (#569)', async () => {
+        axiosMock.mockImplementation(async () => ({ success: false }))
+        await mountAt('/resume/khong-ton-tai-xyz')
+        expect(document.title).toBe('Không tìm thấy hồ sơ · Resume')
+
+        axiosMock.mockRejectedValue(new Error('404'))
+        document.title = 'x'
+        await mountAt('/resume/khong-ton-tai-xyz')
+        expect(document.title).toBe('Không tìm thấy hồ sơ · Resume')
+
+        axiosMock.mockReset()
+        axiosMock.mockResolvedValue({ success: true, data: { firstName: 'Dat', lastName: 'Vo' } })
+        await mountAt('/resume/dat')
+        expect(document.title).toBe('Dat Vo · Resume')
+    })
+
     describe('signed-in viewer', () => {
         beforeEach(() => {
             axiosMock.mockImplementation(async ({ method }) => (method === 'get' ? { success: true, data: { firstName: 'Dat', email: 'dat@example.com' } } : {}))

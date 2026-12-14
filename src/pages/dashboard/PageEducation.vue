@@ -77,7 +77,9 @@ async function handleUpdate(values) {
      */
     const data = (val => {
         val.startDate = +new Date(val.startDate)
-        val.endDate = val.isCurrent ? null : +new Date(val.endDate)
+        // API (joi endDate = number > startDate) rejects null — omit it; display reads isCurrent
+        if (val.isCurrent) delete val.endDate
+        else val.endDate = +new Date(val.endDate)
         !val.isCurrent && (val.isCurrent = false)
         return localizedFromForm(val, LOCALIZED_FIELDS)
     })({ ...values })

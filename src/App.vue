@@ -16,6 +16,7 @@ import DownloadOverlay from '@/components/DownloadOverlay.vue'
  *
  */
 import { ref, reactive, provide, onMounted } from 'vue'
+import { useRoute } from 'vue-router'
 import { authStore } from '@/stores/auth'
 import { candidateStore } from '@/stores/candidate'
 
@@ -25,6 +26,7 @@ import { isDownloading } from '@/composables/useDownloadCv'
 
 const store = authStore()
 const candidate = candidateStore()
+const route = useRoute()
 useAuthRedirect()
 
 onMounted(async () => {
@@ -77,7 +79,8 @@ function showToast({ message, bg }) {
     <Spinner ref="refSpinner" />
     <div class="clearfix" :inert="refSpinner?.isColdStart || isDownloading">
         <component :is="store.isAuthenticated ? LayoutDefault : LayoutAuth">
-            <RouterView />
+            <!-- on logout the layout swaps before /login loads; don't remount the auth-only page tokenless -->
+            <RouterView v-if="store.isAuthenticated || !route.meta.requiresAuth" />
         </component>
     </div>
     <DownloadOverlay />

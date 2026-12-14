@@ -27,8 +27,10 @@ navigation moves focus to the new page's `h1`.
 3. Pages without an `h1` (answered Q1):
    - 404 (catch-all): title `<notFound.title> · Resume` (VI `Không tìm
      thấy trang · Resume`, EN `Page not found · Resume`). Focus is not moved.
-   - Public CV `/resume/:slug`: while loading, and when the CV is not found,
-     title `Resume`; once loaded, `<candidate full name> · Resume`, the full
+   - Public CV `/resume/:slug`: while loading, title `Resume`; when the CV
+     is not found, `<publicResume.notFound> · Resume` (VI `Không tìm thấy
+     hồ sơ · Resume`, EN `Profile not found · Resume` — #569, see
+     `ux-polish-569.md` #4); once loaded, `<candidate full name> · Resume`, the full
      name built like `CvResumeLayout`'s `fullName` (`firstName lastName`,
      trimmed); empty name → `Resume`. The name is CV content, not
      translated. Focus is not moved. The CV name stays an `h2`.
@@ -110,3 +112,4 @@ navigation moves focus to the new page's `h1`.
 |---|---|---|---|
 | 2026-12-06 | Draft spec | #533 UX audit: per-route title + heading focus | - |
 | 2026-12-06 | Operator answers Q1, Q2 folded in (Behavior 3, 5a, AC 5) | round 2 | - |
+| 2026-12-14 | Behavior 3: public CV not-found title → `Không tìm thấy hồ sơ · Resume` (supersedes Q1's `Resume` for that state) | #569 Q5, operator 2026-12-14 | - |

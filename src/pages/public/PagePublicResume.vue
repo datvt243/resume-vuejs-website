@@ -84,7 +84,7 @@ async function load(identifier) {
             return
         }
         data.value = res.data
-        // same name as CvResumeLayout's h2; CV content, so not translated. Skip when the user already left (slow cold start).
+        // same name as CvResumeLayout's h1; CV content, so not translated. Skip when the user already left (slow cold start).
         if (route.params.slug === identifier) setPageTitle(`${res.data.firstName || ''} ${res.data.lastName || ''}`.trim() || undefined)
 
         /**
@@ -120,5 +120,5 @@ async function load(identifier) {
         :description="t('publicResume.notFoundDescription')"
     />
 
-    <CvResumeLayout v-else :data="data" :theme="theme" :lang="lang" />
+    <CvResumeLayout v-else :data="data" :theme="theme" :lang="lang" name-tag="h1" />
 </template>

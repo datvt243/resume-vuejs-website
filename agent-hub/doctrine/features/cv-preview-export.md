@@ -2,7 +2,7 @@
 
 - Status: verified (Behavior 1–9) — confirmed by operator 2026-11-07, see `evidence/analyst/2026-11-07/cv-preview-export-spec.md`; Behavior 10–17 (#408, #452) verified by `evidence/verifier/2026-11-23/issue-408-452-download-overlay-menu-seal.md`; Behavior 18–23 (#440) verified by `evidence/verifier/2026-11-24/issue-440-cv-skills-languages-seal.md`; Behavior 24–31 (#407, operator answered Q16–19) verified by `evidence/verifier/2026-11-25/issue-407-preview-a4-sheet-seal.md`; Behavior 32–37 (#516 JSON Resume skills + languages) verified by `evidence/verifier/2026-11-25/issue-516-export-json-skills-languages-seal.md`; Behavior 38–43 (#531 empty-CV notice) verified by `evidence/verifier/2026-11-29/issue-531-preview-empty-notice-seal.md`
 - Source: backfill from code
-- Last verified: fdd1ed3
+- Last verified: 516e155
 - Issues: #55, #116, #119, #182, #407, #408, #421, #440, #448, #451, #452, #516, #531
 - Anchors: `src/pages/dashboard/PagePreview.vue`, `src/components/cv/CvResumeLayout.vue`, `src/composables/useCvTheme.ts`, `src/composables/useCvLang.ts`, `src/composables/useActiveProfile.ts`, `src/composables/useDownloadCv.ts`, `src/utilities/jsonResume.ts`, `src/pages/_layouts/Header.vue`, `src/pages/home/PageHome.vue`, `src/pages/dashboard/PageAtsCheck.vue`, `src/routers/index.ts`, `src/lib/swal.lib.js`, `src/composables/useProfileCompletion.ts`
 

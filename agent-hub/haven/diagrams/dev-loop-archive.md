@@ -385,3 +385,5 @@
 | `issue-565-current-entry-enddate` | SEALED | #565 — omit endDate when "current" ticked (Experience/career break, Education, Project). Evidence: `evidence/implementer/2026-12-13/issue-565-current-entry-enddate-plan.md` |
 
 | `issue-567-cv-preview-public` | SEALED | 2026-12-13 — #567 CV name size/weight per theme, description bullets, clickable project link, h1 on public page. Branch `fix/issue-567-cv-preview-public`. Notes: `evidence/implementer/2026-12-13/issue-567-cv-preview-public-plan.md` |
+
+| `issue-568-logout-requests` | SEALED | 2026-12-14 [#568](https://github.com/datvt243/resume-vuejs-website/issues/568) via `/todo`, branch `fix/issue-568-logout-fires-9`. Logout swapped LayoutDefault→LayoutAuth while still on an auth-only route, remounting the page tokenless → 9 × 401. Fix: `App.vue` hides `RouterView` for `requiresAuth` routes when not authenticated. Evidence: `evidence/implementer/2026-12-14/issue-568-logout-requests-plan.md` |

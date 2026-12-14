@@ -6,14 +6,7 @@
 
 import type { modelItem } from '@/types/model.type.ts'
 import { i18n, withParams } from '@/i18n'
-import { defaultId, withEnglish, requiredMsg } from '@/types/model.type'
-
-// endDate mặc định phải SAU startDate — trước đây cả 2 cùng dùng
-// `+new Date()`, ở monthPicker mode 2 giá trị luôn bị làm tròn về cùng
-// tháng/năm, khiến backend từ chối "endDate phải lớn hơn startDate" ngay
-// khi tạo mới mà chưa hề đụng tới 2 field này
-const _defaultEndDate = new Date()
-_defaultEndDate.setMonth(_defaultEndDate.getMonth() + 1)
+import { defaultId, withEnglish, requiredMsg, defaultDateStartEnd } from '@/types/model.type'
 
 // LinkedIn's career break types, labels from the backend `cv.careerBreakTypes`
 export const CAREER_BREAK_TYPES: Record<string, { vi: string; en: string }> = {
@@ -107,26 +100,7 @@ const MODEL: modelItem[] = [
         default: '',
         showIf: (values: Record<string, any>) => !isCareerBreak(values),
     },
-    {
-        name: 'startDate',
-        label: 'field.startDate',
-        type: 'date',
-        valid: yup => yup.number().required(requiredMsg('field.startDate', true)),
-        col: 'col-md-6',
-        convertTo: 'date',
-        default: +new Date(),
-        monthPicker: true,
-    },
-    {
-        name: 'endDate',
-        label: 'field.endDate',
-        type: 'date',
-        valid: yup => yup.number().nullable(),
-        col: 'col-md-6',
-        convertTo: 'date',
-        default: +_defaultEndDate,
-        monthPicker: true,
-    },
+    ...defaultDateStartEnd(true, 'isCurrent'),
     {
         name: 'isCurrent',
         label: 'field.isWorking',

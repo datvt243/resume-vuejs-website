@@ -8,7 +8,7 @@ import { toValue } from 'vue'
 import { authStore } from '@/stores/auth'
 import { subURL } from '@/config/api.config'
 import { _axios, TOKEN_ERROR_CODES, errorCodeOf } from '@/services/axios'
-import { t } from '@/i18n'
+import { i18n, t } from '@/i18n'
 
 /** codes whose message the API localizes for the user — any other (5xx, unknown, none) gets `error.server` */
 const USER_MESSAGE_CODES = [
@@ -130,9 +130,12 @@ const _helper = props => {
              *
              */
             if (errors && Object.keys(errors).length) {
-                for (const [, mess] of Object.entries(errors)) {
-                    // new details are `{ field, message }`, legacy ones plain strings
-                    _message.push(`- ${mess?.message ?? mess} `)
+                for (const [key, mess] of Object.entries(errors)) {
+                    // `{ field, message }` or legacy `{ <field>: message }`; message is raw English Joi text, so show only the field label
+                    const path = String((mess as { field?: string })?.field ?? (Array.isArray(errors) ? '' : key)).split('.')
+                    // nearest labelled segment: `items.3.company` → company, `description.en` → description
+                    const labelKey = path.reverse().map(seg => `field.${seg}`).find(k => i18n.global.te(k))
+                    _message.push(`- ${labelKey ? t('error.invalidField', { label: t(labelKey) }) : t('error.invalidValue')} `)
                 }
             }
 

@@ -59,7 +59,7 @@ const MODEL: modelItem[] = [
         default: '',
     },
 
-    ...defaultDateStartEnd(true),
+    ...defaultDateStartEnd(true, 'isWorking'),
     defaultCheckboxBoolean({ name: 'isWorking', label: 'field.isWorking' }),
 
     defaultLink({ name: 'link', label: 'Link' }),

@@ -46,6 +46,14 @@ describe('PageEducation — save payload', () => {
         expect(updateDoc.mock.calls[0][0]).toMatchObject({ isCurrent: true })
         expect(updateDoc.mock.calls[0][0]).not.toHaveProperty('endDate')
     })
+
+    it('omits endDate when "current" is checked and End date was left empty (#569)', async () => {
+        setActivePinia(createPinia())
+        updateDoc.mockClear()
+        const w = mount(PageEducation, { global: { stubs, plugins: [i18n] } })
+        await w.findComponent(VeeForm).props('submitFn')({ _id: 'x1', startDate: 1641038400000, endDate: null, isCurrent: true })
+        expect(updateDoc.mock.calls[0][0]).not.toHaveProperty('endDate')
+    })
 })
 
 describe('PageEducation — #444 read-only view', () => {

@@ -34,10 +34,11 @@ watch(
 )
 // ----- useField
 
-const { value, errorMessage, handleChange } = useField(() => props.name)
+// validate on user picks only (handleChange below): a form reset to an empty End date must not flag it before the user acts
+const { value, errorMessage, handleChange } = useField(() => props.name, undefined, { validateOnValueUpdate: false })
 watch(value, (newVal, oldVal) => {
     if (newVal !== oldVal) {
-        handleChange(newVal)
+        handleChange(newVal, newVal != null && newVal !== '')
         date.value = checkValue(newVal)
     }
 })
@@ -52,9 +53,10 @@ watch(date, (newVal, oldVal) => {
 
 // ------
 function checkValue(date) {
+    // empty stays empty — showing today would hide that End date isn't set
+    if (date === '' || date == null) return null
     const _check = props.monthPicker
-    const _val = date || +new Date()
-    const _date = new Date(_val)
+    const _date = new Date(date)
     if (_check) {
         return {
             month: _date.getMonth(),
@@ -64,6 +66,7 @@ function checkValue(date) {
     return +_date
 }
 function convertToNumber(value) {
+    if (value == null) return null
     if (props.monthPicker) {
         const date = new Date()
         date.setMonth(value.month)

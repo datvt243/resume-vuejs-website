@@ -32,7 +32,7 @@ describe('handleBase', () => {
     ])('shows message + field errors from the %s error body', async (_, body) => {
         axiosMock.mockRejectedValue(body)
         const { toast, callback } = await run()
-        expect(toast).toHaveBeenCalledWith({ message: 'Dữ liệu không hợp lệ\n- Bắt buộc ', bg: 'danger' })
+        expect(toast).toHaveBeenCalledWith({ message: 'Dữ liệu không hợp lệ\n- Công ty: giá trị không hợp lệ ', bg: 'danger' })
         expect(callback).not.toHaveBeenCalled()
         expect(logOut).not.toHaveBeenCalled()
     })
@@ -113,6 +113,23 @@ describe('handleBase', () => {
 
         axiosMock.mockRejectedValueOnce(NEW)
         await handleBase({ method: 'post', url: 'project/create' }, { toast, onError: () => false }, vi.fn())
-        expect(toast).toHaveBeenCalledWith({ message: 'Dữ liệu không hợp lệ\n- Bắt buộc ', bg: 'danger' })
+        expect(toast).toHaveBeenCalledWith({ message: 'Dữ liệu không hợp lệ\n- Công ty: giá trị không hợp lệ ', bg: 'danger' })
+    })
+
+    it('never echoes the raw Joi detail text: field label when known, generic line otherwise (#569)', async () => {
+        const detail = (field: string, message: string) => ({ ...NEW, error: { ...NEW.error, details: [{ field, message }] } })
+        const toast = vi.fn()
+        axiosMock.mockRejectedValueOnce(detail('endDate', '"endDate" must be a number'))
+        await handleBase({ method: 'post', url: 'experience/create' }, { toast }, vi.fn())
+        expect(toast.mock.calls[0][0].message).toContain('- Ngày kết thúc: giá trị không hợp lệ')
+        expect(toast.mock.calls[0][0].message).not.toContain('must be')
+
+        axiosMock.mockRejectedValueOnce(detail('zzz', '"zzz" is not allowed'))
+        await handleBase({ method: 'post', url: 'experience/create' }, { toast }, vi.fn())
+        expect(toast).toHaveBeenLastCalledWith({ message: 'Dữ liệu không hợp lệ\n- Giá trị không hợp lệ ', bg: 'danger' })
+
+        axiosMock.mockRejectedValueOnce(detail('description.en', '"description.en" must be a string'))
+        await handleBase({ method: 'post', url: 'experience/create' }, { toast }, vi.fn())
+        expect(toast).toHaveBeenLastCalledWith({ message: 'Dữ liệu không hợp lệ\n- Mô tả: giá trị không hợp lệ ', bg: 'danger' })
     })
 })

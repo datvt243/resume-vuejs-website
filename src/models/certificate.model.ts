@@ -24,7 +24,7 @@ const MODEL: modelItem[] = [
         valid: yup => yup.string().trim().max(50, withParams('validation.maxChars', { max: 50 })).required(requiredMsg('field.organization')),
         default: '',
     },
-    ...defaultDateStartEnd(true),
+    ...defaultDateStartEnd(true, 'isNoExpiration'),
     defaultCheckboxBoolean({ name: 'isNoExpiration', label: 'field.noExpiration' }),
     /* defaultLink({ name: 'link', label: 'Link' }), */
     /* {

@@ -143,16 +143,18 @@ export const groupSkills = <T extends { group?: string }>(items: T[], groups: st
 }
 
 /**
- * Desired salary range for display: "1.000 – 2.000"; equal ends (every legacy
- * single-value record) → one number; one end → "Từ X" / "Đến Y"; none → ''.
+ * Desired salary range for display: "1.000 – 2.000 VND/tháng"; equal ends (every legacy
+ * single-value record) → one number; one end → "Từ X VND/tháng" / "Đến Y VND/tháng"; none → ''.
  */
 export const formatSalaryRange = (from: number | null | undefined, to: number | null | undefined): string => {
     const fmt = (n: number) => new Intl.NumberFormat(uiLocale.value).format(n)
     const hasFrom = typeof from === 'number', hasTo = typeof to === 'number'
-    if (hasFrom && hasTo) return from === to ? fmt(from) : `${fmt(from)} – ${fmt(to)}`
-    if (hasFrom) return t('home.salaryFrom', { value: fmt(from) })
-    if (hasTo) return t('home.salaryTo', { value: fmt(to) })
-    return ''
+    const range =
+        hasFrom && hasTo ? (from === to ? fmt(from) : `${fmt(from)} – ${fmt(to)}`)
+        : hasFrom ? t('home.salaryFrom', { value: fmt(from) })
+        : hasTo ? t('home.salaryTo', { value: fmt(to) })
+        : ''
+    return range && t('home.salaryUnit', { value: range })
 }
 
 /**

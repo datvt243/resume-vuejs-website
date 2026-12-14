@@ -37,6 +37,25 @@ describe('CvResumeLayout', () => {
         expect(wrapper.html()).not.toContain('alert(1)')
         expect(wrapper.html()).not.toContain('alert(2)')
     })
+    it('renders the name as h2 by default and as the given nameTag (#567)', () => {
+        expect(mount(CvResumeLayout, { props: { data } }).find('h2.cv-name').text()).toBe('Dat Vo')
+        expect(mount(CvResumeLayout, { props: { data, nameTag: 'h1' } }).find('h1.cv-name').text()).toBe('Dat Vo')
+    })
+
+    it('links http(s) project links in a new tab, keeps other schemes as text (#567)', () => {
+        const projects = [
+            { _id: 'p1', name: 'A', link: 'https://example.com/a' },
+            { _id: 'p2', name: 'B', link: 'javascript:alert(1)' },
+        ]
+        const links = mount(CvResumeLayout, { props: { data: { ...data, projects } } }).findAll('.cv-item-link')
+        const a = links[0].find('a')
+        expect(a.attributes('href')).toBe('https://example.com/a')
+        expect(a.attributes('target')).toBe('_blank')
+        expect(a.attributes('rel')).toContain('noopener')
+        expect(links[1].find('a').exists()).toBe(false)
+        expect(links[1].text()).toBe('javascript:alert(1)')
+    })
+
     describe('lang', () => {
         const bilingual = {
             firstName: 'Dat',

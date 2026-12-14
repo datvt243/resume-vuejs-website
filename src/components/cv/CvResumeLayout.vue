@@ -26,7 +26,12 @@ const props = defineProps({
     data: { type: Object, required: true },
     theme: { type: String, default: 'classic' },
     lang: { type: String, default: 'vi' },
+    // the public page has no other heading, so it passes 'h1'; the dashboard Preview already has its own h1
+    nameTag: { type: String, default: 'h2' },
 })
+
+// only real web links become <a>; anything else (e.g. `javascript:`) stays plain text
+const isWebUrl = (url) => /^https?:\/\//i.test(url || '')
 
 const LABELS = {
     vi: {
@@ -114,7 +119,7 @@ function certDateRange(item) {
 <template>
     <div class="cv-preview block-container" :class="themeClass">
         <header class="cv-header">
-            <h2 class="cv-name">{{ fullName || t.notUpdated }}</h2>
+            <component :is="nameTag" class="cv-name">{{ fullName || t.notUpdated }}</component>
             <p v-if="generalInformation.positionDesired" class="cv-position">{{ generalInformation.positionDesired }}</p>
             <p class="cv-contact">
                 <span v-if="data.phone">{{ data.phone }}</span>
@@ -188,7 +193,10 @@ function certDateRange(item) {
                     <span v-if="pj.position && techList(pj.technology)"> · </span>
                     <span v-if="techList(pj.technology)">{{ techList(pj.technology) }}</span>
                 </p>
-                <p v-if="pj.link" class="cv-item-link">{{ pj.link }}</p>
+                <p v-if="pj.link" class="cv-item-link">
+                    <a v-if="isWebUrl(pj.link)" :href="pj.link" target="_blank" rel="noopener noreferrer">{{ pj.link }}</a>
+                    <template v-else>{{ pj.link }}</template>
+                </p>
                 <div v-if="pj.description" class="cv-item-desc" v-html="sanitizeHtml(text(pj.description))"></div>
             </div>
         </section>
@@ -253,6 +261,8 @@ function certDateRange(item) {
     border-bottom: 2px solid var(--bs-border-color-translucent);
 }
 .cv-name {
+    font-size: 1.5rem;
+    font-weight: 700;
     margin-bottom: 0.25rem;
 }
 .cv-position {
@@ -311,6 +321,18 @@ function certDateRange(item) {
     font-size: 0.9rem;
     margin-bottom: 0.25rem;
 }
+.cv-item-link a {
+    text-decoration: underline;
+}
+/* Tailwind preflight strips list markers from the CKEditor HTML */
+.cv-item-desc :deep(ul) {
+    list-style: disc;
+    padding-left: 1.25rem;
+}
+.cv-item-desc :deep(ol) {
+    list-style: decimal;
+    padding-left: 1.25rem;
+}
 
 /* Modern: left-aligned header, accent-colored name + section titles */
 .cv-theme-modern .cv-header {
@@ -334,6 +356,9 @@ function certDateRange(item) {
 /* Compact: tighter spacing + smaller type, maximize density */
 .cv-theme-compact {
     font-size: 0.85rem;
+}
+.cv-theme-compact .cv-name {
+    font-size: 1.3rem;
 }
 .cv-theme-compact .cv-header {
     margin-bottom: 0.75rem;

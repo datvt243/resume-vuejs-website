@@ -174,4 +174,18 @@ describe('PageImportLinkedin', () => {
         expect(updateDocMock).toHaveBeenCalledTimes(2)
         expect(hideMock).toHaveBeenCalledTimes(2)
     })
+
+    it('omits endDate for an ongoing imported entry instead of sending 0 (#576)', async () => {
+        updateDocMock.mockImplementation(async (_data, cb) => cb({ data: { _id: 'new' } }))
+        const wrapper = mountPage()
+        const values = { startDate: '2020-01-01', endDate: null, isCurrent: true, description: '' }
+
+        for (const form of wrapper.findAllComponents(VeeFormStub)) await form.props('submitFn')({ ...values })
+
+        expect(updateDocMock).toHaveBeenCalledTimes(2)
+        for (const [data] of updateDocMock.mock.calls) {
+            expect(data).not.toHaveProperty('endDate')
+            expect(data.isCurrent).toBe(true)
+        }
+    })
 })

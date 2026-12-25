@@ -57,3 +57,4 @@
 2026-12-25T13:06:51Z role=verifier outcome=SEAL node=issue-577-month-picker-rollover rerun=none spawn=fresh hub_bytes_before=103557 hub_bytes_after=103545
 2026-12-25T13:12:25Z role=verifier outcome=SEAL node=issue-584-same-month-entry rerun=none spawn=fresh hub_bytes_before=103812 hub_bytes_after=103535
 2026-12-25T00:00:00Z role=verifier outcome=SEAL node=issue-579-date-clear-error rerun=none spawn=fresh hub_bytes_before=103557 hub_bytes_after=103535
+2026-12-25T13:28:23Z role=verifier outcome=SEAL node=issue-576-import-ongoing-enddate rerun=none spawn=fresh hub_bytes_before=103533 hub_bytes_after=103531

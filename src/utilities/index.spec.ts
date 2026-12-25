@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { formatDate, formatDateToInput, getLocalizedText, splitLocalizedText, localizedToForm, localizedFromForm, sanitizeHtml, escapeHtml, groupSkills, formatSalaryRange, safeRedirect } from './index'
+import { formatDate, formatDateToInput, getLocalizedText, splitLocalizedText, localizedToForm, localizedFromForm, sanitizeHtml, escapeHtml, groupSkills, formatSalaryRange, safeRedirect, endDatePayload } from './index'
 import { setUiLang } from '@/i18n'
 import { nextTick } from 'vue'
 
@@ -171,4 +171,18 @@ describe('safeRedirect', () => {
             expect(safeRedirect(target)).toBe('/')
         },
     )
+})
+
+describe('endDatePayload', () => {
+    it('omits endDate for an ongoing entry, never sends null or 0', () => {
+        const v: Record<string, any> = { endDate: null }
+        endDatePayload(v, true)
+        expect(v).not.toHaveProperty('endDate')
+    })
+
+    it('converts endDate to a timestamp for a finished entry', () => {
+        const v: Record<string, any> = { endDate: '2021-01-01' }
+        endDatePayload(v, false)
+        expect(v.endDate).toBe(+new Date('2021-01-01'))
+    })
 })

@@ -19,7 +19,7 @@ import { useCandidate } from '@/composables/useCandidate'
 import { useDocument } from '@/composables/useDocument'
 import { useHelper } from '@/composables/useHelper'
 import { handleBase } from '@/services/base'
-import { localizedFromForm } from '@/utilities/index'
+import { localizedFromForm, endDatePayload } from '@/utilities/index'
 import { fromJsonResume } from '@/utilities/jsonResume'
 import { t } from '@/i18n'
 
@@ -135,7 +135,7 @@ function openEducationModal(item) {
 async function handleSaveEducation(values) {
     const data = (val => {
         val.startDate = +new Date(val.startDate)
-        val.endDate = +new Date(val.endDate)
+        endDatePayload(val, val.isCurrent)
         !val.isCurrent && (val.isCurrent = false)
         val._id = null
         return localizedFromForm(val, ['school', 'major', 'description'])
@@ -164,7 +164,7 @@ function openExperienceModal(item) {
 async function handleSaveExperience(values) {
     const data = (val => {
         val.startDate = +new Date(val.startDate)
-        val.endDate = +new Date(val.endDate)
+        endDatePayload(val, val.isCurrent)
         !val.isCurrent && (val.isCurrent = false)
         val._id = null
         return localizedFromForm(val, ['description'])

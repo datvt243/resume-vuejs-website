@@ -13,7 +13,7 @@ import { ref, shallowRef, computed } from 'vue'
 import { useCandidate } from '@/composables/useCandidate'
 import { useDocument } from '@/composables/useDocument'
 import { useFormLang } from '@/composables/useFormLang'
-import { localizedToForm, localizedFromForm, formatDate, getLocalizedText, sanitizeHtml } from '@/utilities/index'
+import { localizedToForm, localizedFromForm, formatDate, getLocalizedText, sanitizeHtml, endDatePayload } from '@/utilities/index'
 import { t } from '@/i18n'
 
 // sent as { vi, en } objects; the form edits them as `<name>` + `<name>_en`
@@ -77,9 +77,7 @@ async function handleUpdate(values) {
      */
     const data = (val => {
         val.startDate = +new Date(val.startDate)
-        // API (joi endDate = number > startDate) rejects null — omit it; display reads isCurrent
-        if (val.isCurrent) delete val.endDate
-        else val.endDate = +new Date(val.endDate)
+        endDatePayload(val, val.isCurrent)
         !val.isCurrent && (val.isCurrent = false)
         return localizedFromForm(val, LOCALIZED_FIELDS)
     })({ ...values })

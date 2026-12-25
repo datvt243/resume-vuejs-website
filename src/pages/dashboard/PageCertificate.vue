@@ -16,7 +16,7 @@ import { useDocument } from '@/composables/useDocument'
 
 import model from '@/models/certificate.model.ts'
 
-import { formatDate, localizedToForm, localizedFromForm } from '@/utilities/index'
+import { formatDate, localizedToForm, localizedFromForm, endDatePayload } from '@/utilities/index'
 
 const { certificates: dataList, removeRecordById, addRecordToList, loadError, getData } = useCandidate({ field: 'certificates' })
 
@@ -50,9 +50,7 @@ async function handleUpdate(values) {
      */
     const data = (val => {
         val.startDate = +new Date(val.startDate)
-        // like a "current" entry: no expiration → omit endDate, the API rejects null
-        if (val.isNoExpiration) delete val.endDate
-        else val.endDate = +new Date(val.endDate)
+        endDatePayload(val, val.isNoExpiration)
         !val.isNoExpiration && (val.isNoExpiration = false)
         return localizedFromForm(val, ['description'])
     })({ ...values })

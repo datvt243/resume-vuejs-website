@@ -68,10 +68,8 @@ function checkValue(date) {
 function convertToNumber(value) {
     if (value == null) return null
     if (props.monthPicker) {
-        const date = new Date()
-        date.setMonth(value.month)
-        date.setFullYear(value.year)
-        return +date
+        // fixed mid-month, not today: day 29–31 rolls a shorter month over; the 1st at local midnight is the previous month on the UTC PDF server
+        return +new Date(value.year, value.month, 15)
     }
     return +new Date(value)
 }

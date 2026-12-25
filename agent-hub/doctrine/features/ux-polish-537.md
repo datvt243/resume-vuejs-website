@@ -4,7 +4,7 @@
 - Source: feature request
 - Issues: #537
 - Anchors: `src/pages/_layouts/Footer.vue`, `src/pages/dashboard/PageInformation.vue`, `src/components/veevalidate/part/FrmInput.vue`, `src/components/veevalidate/part/FrmSelect.vue`, `src/components/veevalidate/part/FrmTextArea.vue`, `src/components/veevalidate/part/FrmPwd.vue`, `src/components/veevalidate/part/FrmCurrency.vue`, `src/components/veevalidate/part/FrmCheckbox.vue`, `src/components/veevalidate/part/FrmCkediter.vue`, `src/components/veevalidate/part/FrmDatePicker.vue`, `src/pages/home/PageHome.vue`
-- Last verified: 4a2c054
+- Last verified: 12b45f5
 
 ## Goal
 Small fixes from the 2026-11-26 UX audit. The footer stops reading like a

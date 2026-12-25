@@ -25,7 +25,9 @@ saved without noticing, English Joi text in a Vietnamese toast, a doubled
    a. End date is required only while the "current" box is unchecked.
       Unchecked + empty End date → the field shows the existing required
       error (`requiredMsg('field.endDate', true)`) and no request is sent.
-      End date before Start date → the existing `validation.endAfterStart`.
+      End date before Start date, or in the same month → the existing
+      `validation.endAfterStart`, compared by calendar month (pick order
+      never matters; matches the API's strict `greater` rule, #584).
    b. "Current" checked → End date may be empty and is left out of the
       request body (same rule as #565 / `cv-timeline-sections.md` #2, now
       also for Certificate's "no expiration"). Never sent as `null`, `0`
@@ -152,3 +154,4 @@ saved without noticing, English Joi text in a Vietnamese toast, a doubled
 |---|---|---|---|
 | 2026-12-14 | Draft spec, 6 open questions | #569 | - |
 | 2026-12-14 | Operator answers Q1–Q6 folded in (Behavior 1–6, AC) | #569 round 2 | - |
+| 2026-12-25 | Behavior 1a: End-after-Start by calendar month, same month rejected | #584, operator: same month disallowed | issue-584-same-month-entry |

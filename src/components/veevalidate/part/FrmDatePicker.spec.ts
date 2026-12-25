@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest'
+import { describe, it, expect, vi, afterEach } from 'vitest'
 import { h } from 'vue'
 import { mount, flushPromises } from '@vue/test-utils'
 import { useForm } from 'vee-validate'
@@ -58,6 +58,25 @@ describe('FrmDatePicker', () => {
         await flushPromises()
         expect(wrapper.find('#endDate-error').exists()).toBe(false)
     })
+
+    afterEach(() => vi.useRealTimers())
+
+    it('keeps a loaded February month on the 31st instead of rolling it to March (#577)', async () => {
+        vi.useFakeTimers({ now: new Date(2026, 0, 31, 10), toFake: ['Date'] })
+        let form: ReturnType<typeof useForm>
+        const feb2022 = +new Date(2022, 1, 3, 9)
+        const Host = { setup: () => { form = useForm(); return () => h(FrmDatePicker, { name: 'startDate', label: 'field.startDate', monthPicker: true }) } }
+        const wrapper = mount(Host, { global: { stubs: { FontAwesomeIcon: true } } })
+        await flushPromises()
+        // an edit form loads the doc after mount — the watcher loop re-stamps it
+        form!.setFieldValue('startDate', feb2022)
+        await flushPromises()
+        expect((wrapper.find('#dp-input-startDate').element as HTMLInputElement).value).toBe('02/2022')
+        expect(form!.values.startDate).toBe(+new Date(2022, 1, 15))
+        // the UTC PDF server reads the same month too
+        expect(new Date(form!.values.startDate as number).getUTCMonth()).toBe(1)
+    })
+
 
     it('clearing a date drops its old error and shows "required" (#579)', async () => {
         let form: ReturnType<typeof useForm>

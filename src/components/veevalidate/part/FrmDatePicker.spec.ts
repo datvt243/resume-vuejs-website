@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { h } from 'vue'
 import { mount, flushPromises } from '@vue/test-utils'
 import { useForm } from 'vee-validate'
@@ -57,5 +57,24 @@ describe('FrmDatePicker', () => {
         form!.resetForm({ values: { endDate: null } })
         await flushPromises()
         expect(wrapper.find('#endDate-error').exists()).toBe(false)
+    })
+
+    it('clearing a date drops its old error and shows "required" (#579)', async () => {
+        let form: ReturnType<typeof useForm>
+        const start = 1709251200000
+        const endDate = (v: unknown) => (v == null || v === '' ? 'validation.required' : (v as number) > start ? true : 'validation.endAfterStart')
+        const Host = { setup: () => { form = useForm({ initialValues: { endDate: start - 86400000 * 60 }, validationSchema: { endDate } }); return () => h(FrmDatePicker, { name: 'endDate', label: 'field.endDate', monthPicker: true }) } }
+        const wrapper = mount(Host, { global: { stubs: { FontAwesomeIcon: true } } })
+        await flushPromises()
+        await form!.validate()
+        await flushPromises()
+        expect(form!.errors.value.endDate).toBe('validation.endAfterStart')
+
+        await wrapper.find('[aria-label="Xóa ngày"]').trigger('click')
+        // the form's schema validation is debounced a few ms
+        await vi.waitFor(() => expect(form!.errors.value.endDate).toBe('validation.required'))
+        await flushPromises()
+        expect(form!.values.endDate).toBeNull()
+        expect(wrapper.find('#endDate-error').exists()).toBe(true)
     })
 })

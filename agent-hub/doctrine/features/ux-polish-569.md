@@ -4,7 +4,7 @@
 - Source: feature request
 - Issues: #569
 - Anchors: `src/types/model.type.ts`, `src/models/experience.model.ts`, `src/models/certificate.model.ts`, `src/pages/dashboard/PageExperience.vue`, `src/pages/dashboard/PageEducation.vue`, `src/pages/dashboard/PageProject.vue`, `src/pages/dashboard/PageCertificate.vue`, `src/services/base.ts`, `src/components/veevalidate/part/FrmPwd.vue`, `src/pages/auth/PageRegister.vue`, `src/pages/auth/PageResetPassword.vue`, `src/pages/dashboard/PageAccountSettings.vue`, `src/pages/public/PagePublicResume.vue`, `src/utilities/index.ts`, `src/pages/home/PageHome.vue`
-- Last verified: fff4bf7
+- Last verified: 12b45f5
 
 ## Goal
 Five small findings from the 2026-12-12 QC pass. None blocks a workflow,

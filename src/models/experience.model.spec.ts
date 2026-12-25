@@ -4,7 +4,7 @@ import model, { experienceTitle, careerBreakPayload } from './experience.model'
 
 // same schema VeeForm builds from the model
 const schema = yup.object(Object.fromEntries(model.map(f => [f.name, f.valid?.(yup)])))
-const base = { startDate: 1, endDate: 2, isCurrent: false, description: 'd' }
+const base = { startDate: +new Date(2024, 0, 1), endDate: +new Date(2024, 1, 1), isCurrent: false, description: 'd' }
 
 describe('experience model', () => {
     it('lets a career break skip company/position but requires a known type', async () => {

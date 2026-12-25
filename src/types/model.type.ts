@@ -131,6 +131,11 @@ export const defaultDate = function (props: Part): modelItem {
         col: props?.col || 'col-md-12',
     }
 }
+const monthIndex = (ms: number) => {
+    const d = new Date(ms)
+    return d.getFullYear() * 12 + d.getMonth()
+}
+
 /**
  * End date that starts empty (a prefilled future date got saved unnoticed): required and after Start date
  * unless the entry's "current" box (`currentField`) is checked — then it may stay empty and the page omits it.
@@ -147,7 +152,11 @@ export const endDateValid = (currentField: string) => (yup: any) =>
                 s.required(requiredMsg('field.endDate', true)).when('startDate', {
                     // no Start date → its own required error, not a misleading "after Start date" here
                     is: (start: unknown) => typeof start === 'number',
-                    then: (s: any) => s.min(yup.ref('startDate'), 'validation.endAfterStart'),
+                    // by calendar month: pickers store a time inside the month, so raw ms made a same-month pair pass or fail by pick order
+                    then: (s: any) =>
+                        s.test('endAfterStart', 'validation.endAfterStart', function (this: any, end: number | undefined) {
+                            return end == null || monthIndex(end) > monthIndex(this.parent.startDate)
+                        }),
                 }),
         })
 

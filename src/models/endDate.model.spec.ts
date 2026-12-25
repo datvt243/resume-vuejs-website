@@ -34,7 +34,17 @@ describe.each([
     })
 
     it('still has to be after Start date when set', async () => {
-        await expect(schema.validateAt('endDate', { startDate: start, endDate: start - 1, [current]: false })).rejects.toThrow('validation.endAfterStart')
-        await expect(schema.validateAt('endDate', { startDate: start, endDate: start + 1, [current]: false })).resolves.toBe(start + 1)
+        await expect(schema.validateAt('endDate', { startDate: start, endDate: +new Date(2021, 11, 1), [current]: false })).rejects.toThrow('validation.endAfterStart')
+        const nextMonth = +new Date(2022, 1, 1)
+        await expect(schema.validateAt('endDate', { startDate: start, endDate: nextMonth, [current]: false })).resolves.toBe(nextMonth)
+    })
+
+    it('compares by month, so pick order no longer decides a same-month pair (#584)', async () => {
+        const early = +new Date(2024, 2, 1, 8), late = +new Date(2024, 2, 20, 18)
+        await expect(schema.validateAt('endDate', { startDate: early, endDate: late, [current]: false })).rejects.toThrow('validation.endAfterStart')
+        await expect(schema.validateAt('endDate', { startDate: late, endDate: early, [current]: false })).rejects.toThrow('validation.endAfterStart')
+        // next month passes even when its stamp is an earlier day of the month
+        const april = +new Date(2024, 3, 2)
+        await expect(schema.validateAt('endDate', { startDate: late, endDate: april, [current]: false })).resolves.toBe(april)
     })
 })

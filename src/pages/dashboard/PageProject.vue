@@ -14,7 +14,7 @@ import { ref, computed } from 'vue'
 import { useCandidate } from '@/composables/useCandidate'
 import { useDocument } from '@/composables/useDocument'
 import { useFormLang } from '@/composables/useFormLang'
-import { localizedToForm, localizedFromForm, formatDate, getLocalizedText, sanitizeHtml } from '@/utilities/index'
+import { localizedToForm, localizedFromForm, formatDate, getLocalizedText, sanitizeHtml, endDatePayload } from '@/utilities/index'
 import { t } from '@/i18n'
 import { badgeClass } from '@/lib/badge.lib'
 import { errorCodeOf } from '@/services/axios'
@@ -78,9 +78,7 @@ async function handleUpdate(values) {
      */
     const data = (val => {
         val.startDate = +new Date(val.startDate)
-        // API (joi endDate = number > startDate) rejects null — omit it; display reads isWorking
-        if (val.isWorking) delete val.endDate
-        else val.endDate = +new Date(val.endDate)
+        endDatePayload(val, val.isWorking)
         val.technology = val.technology?.split(',').map(s => s.trim()).filter(Boolean)
 
         !val.isWorking && (val.isWorking = false)

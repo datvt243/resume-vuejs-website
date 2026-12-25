@@ -14,7 +14,7 @@ import { useCandidate } from '@/composables/useCandidate'
 import { useDocument } from '@/composables/useDocument'
 import { useFormLang } from '@/composables/useFormLang'
 import { useHelper } from '@/composables/useHelper'
-import { localizedToForm, localizedFromForm, formatDate, getLocalizedText, sanitizeHtml } from '@/utilities/index'
+import { localizedToForm, localizedFromForm, formatDate, getLocalizedText, sanitizeHtml, endDatePayload } from '@/utilities/index'
 import { htmlToText } from '@/utilities/jsonResume'
 import { t } from '@/i18n'
 
@@ -68,9 +68,7 @@ async function handleUpdate(values) {
      */
     const data = (val => {
         val.startDate = +new Date(val.startDate)
-        // API (joi endDate = number > startDate) rejects null — omit it; display reads isCurrent
-        if (val.isCurrent) delete val.endDate
-        else val.endDate = +new Date(val.endDate)
+        endDatePayload(val, val.isCurrent)
         !val.isCurrent && (val.isCurrent = false)
         return localizedFromForm(careerBreakPayload(val), ['description'])
     })({ ...values })

@@ -109,6 +109,16 @@ export const localizedFromForm = <T extends Record<string, any>>(values: T, name
 }
 
 /**
+ * Set `endDate` on a timeline save payload (mutates `values`). The API
+ * (joi endDate = number > startDate) rejects null and 0, so an ongoing entry
+ * omits it; the display reads the ongoing flag instead.
+ */
+export const endDatePayload = (values: Record<string, any>, ongoing: boolean): void => {
+    if (ongoing) delete values.endDate
+    else values.endDate = +new Date(values.endDate)
+}
+
+/**
  * Strip scripts, event handlers and `javascript:` URLs from user-authored
  * rich text (CKEditor output, imported data) before it reaches `v-html`.
  * Access/refresh tokens are JS-readable, so any XSS here can read them.

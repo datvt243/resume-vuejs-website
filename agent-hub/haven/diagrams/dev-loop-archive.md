@@ -391,3 +391,4 @@
 | `issue-579-date-clear-error` | SEALED | #579 clearing a date kept the old error / no "required" (aedff82 regression). Notes: `evidence/implementer/2026-12-25/issue-579-date-clear-error-plan.md` |
 | `issue-584-same-month-entry` | SEALED | #584 End-after-Start compared raw ms → same-month pair passed/failed by pick order; operator 2026-12-25: same month disallowed. Notes: `evidence/implementer/2026-12-25/issue-584-same-month-entry-plan.md` |
 | `issue-577-month-picker-rollover` | SEALED | #577 month picker builds the date from today → day 29–31 rolls a shorter month over. Notes: `evidence/implementer/2026-12-25/issue-577-month-picker-rollover-plan.md` |
+| `issue-576-import-ongoing-enddate` | SEALED | 2026-12-25 — sealed_pending_verifier. Evidence: `evidence/implementer/2026-12-25/issue-576-import-ongoing-enddate-plan.md` |

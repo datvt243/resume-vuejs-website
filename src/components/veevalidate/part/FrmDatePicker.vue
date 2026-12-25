@@ -34,14 +34,12 @@ watch(
 )
 // ----- useField
 
-// validate on user picks only (handleChange below): a form reset to an empty End date must not flag it before the user acts
+// validate on user picks and clears only (onPick): a form reset to an empty End date must not flag it before the user acts
 const { value, errorMessage, handleChange } = useField(() => props.name, undefined, { validateOnValueUpdate: false })
 watch(value, (newVal, oldVal) => {
-    if (newVal !== oldVal) {
-        handleChange(newVal, newVal != null && newVal !== '')
-        date.value = checkValue(newVal)
-    }
+    if (newVal !== oldVal) date.value = checkValue(newVal)
 })
+const onPick = val => handleChange(convertToNumber(val))
 
 // ----- useField
 const date = ref(checkValue(value.value))
@@ -96,6 +94,7 @@ function format(date) {
             :locale="i18n.global.locale.value"
             :aria-labels="ariaLabels"
             v-model="date"
+            @update:model-value="onPick"
             :enable-time-picker="false"
             :format="format"
             :month-picker="props.monthPicker"

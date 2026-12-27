@@ -113,7 +113,8 @@ const _helper = props => {
             // read both the new `error` envelope and the legacy flat body (API-STANDARD C6)
             const serverMessage = err?.error?.message ?? err?.message ?? ''
             // raw 5xx / unknown-code text is untranslated backend detail, never shown as-is
-            const message = USER_MESSAGE_CODES.includes(errorCodeOf(err)) && serverMessage ? serverMessage : t('error.server')
+            const userFacing = USER_MESSAGE_CODES.includes(errorCodeOf(err))
+            const message = userFacing && serverMessage ? serverMessage : t('error.server')
             const errors = err?.error?.details ?? err?.errors ?? {}
 
             /**
@@ -131,7 +132,12 @@ const _helper = props => {
              */
             if (errors && Object.keys(errors).length) {
                 for (const [key, mess] of Object.entries(errors)) {
-                    // `{ field, message }` or legacy `{ <field>: message }`; message is raw English Joi text, so show only the field label
+                    // `{ field, message }` or legacy `{ <field>: message }`; the API translates known Joi types, only its untranslated fallback is raw Joi text (`"label" ...`)
+                    const text = String((mess as { message?: string })?.message ?? (typeof mess === 'string' ? mess : '')).trim()
+                    if (userFacing && text && !text.startsWith('"')) {
+                        _message.push(`- ${text} `)
+                        continue
+                    }
                     const path = String((mess as { field?: string })?.field ?? (Array.isArray(errors) ? '' : key)).split('.')
                     // nearest labelled segment: `items.3.company` → company, `description.en` → description
                     const labelKey = path.reverse().map(seg => `field.${seg}`).find(k => i18n.global.te(k))

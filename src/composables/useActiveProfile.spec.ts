@@ -1,5 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest'
-import { useActiveProfile } from './useActiveProfile'
+import { createPinia, setActivePinia } from 'pinia'
+import { useActiveProfile, useActiveProfileName } from './useActiveProfile'
+import { candidateStore } from '@/stores/candidate'
 
 const STORAGE_KEY = 'cvActiveProfileId'
 
@@ -38,5 +40,23 @@ describe('useActiveProfile', () => {
         expect(activeProfileId.value).toBe('')
         await Promise.resolve()
         expect(localStorage.getItem(STORAGE_KEY)).toBeNull()
+    })
+
+    // the long-lived Header must see a switch made on another page
+    it('every caller shares one active id', () => {
+        const header = useActiveProfile()
+        useActiveProfile().setActiveProfile('p2')
+        expect(header.activeProfileId.value).toBe('p2')
+    })
+
+    it('useActiveProfileName resolves the cached profile, empty when none or unknown', () => {
+        setActivePinia(createPinia())
+        candidateStore().setCandidateByField({ profiles: [{ _id: 'p1', name: 'Frontend' }] })
+        const name = useActiveProfileName()
+        expect(name.value).toBe('')
+        useActiveProfile().setActiveProfile('p1')
+        expect(name.value).toBe('Frontend')
+        useActiveProfile().setActiveProfile('gone')
+        expect(name.value).toBe('')
     })
 })

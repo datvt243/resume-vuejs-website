@@ -15,6 +15,7 @@ import { useCvLang } from '@/composables/useCvLang'
 import { API } from '@/config/api.config'
 import { escapeHtml } from '@/utilities/index'
 import { useDownloadCv } from '@/composables/useDownloadCv'
+import { useActiveProfileName } from '@/composables/useActiveProfile'
 
 defineProps({ navOpen: { type: Boolean, default: false } })
 defineEmits(['toggle-nav'])
@@ -29,6 +30,9 @@ const { selectedLang } = useCvLang()
 // eslint-disable-next-line no-unused-vars -- dùng trong <template lang="pug">, vue-eslint-parser không phân tích được usage trong pug nên báo false positive
 const { download, isDownloading } = useDownloadCv()
 const { t } = useI18n()
+const activeProfileName = useActiveProfileName()
+// eslint-disable-next-line no-unused-vars -- dùng trong <template lang="pug">, vue-eslint-parser không phân tích được usage trong pug nên báo false positive
+const downloadLabel = computed(() => (activeProfileName.value ? t('header.downloadCvProfile', { name: activeProfileName.value }) : t('header.downloadCv')))
 
 const _user = store.getUser
 
@@ -120,7 +124,8 @@ header.sticky.top-0.z-20.flex.h-14.shrink-0.items-center.gap-2.border-b.border-l
             button(
                 type="button"
                 :class="[secondaryBtn, 'hidden sm:inline-flex']"
-                :aria-label="$t('header.downloadCv')"
+                :aria-label="downloadLabel"
+                :title="downloadLabel"
                 :disabled="isDownloading"
                 :aria-busy="isDownloading"
                 @click="download({ lang: selectedLang })"
@@ -136,7 +141,7 @@ header.sticky.top-0.z-20.flex.h-14.shrink-0.items-center.gap-2.border-b.border-l
                 li(class="sm:hidden")
                     button.dropdown-item(type="button" @click="download({ lang: selectedLang })")
                         FontAwesomeIcon.me-2.text-fg-3(icon="fa-solid fa-download")
-                        | {{ $t('header.downloadCv') }}
+                        | {{ downloadLabel }}
                 li.dropdown-divider
                 li
                     button.dropdown-item(type="button" @click="_handelLogout")

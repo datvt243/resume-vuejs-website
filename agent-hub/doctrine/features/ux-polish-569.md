@@ -4,7 +4,7 @@
 - Source: feature request
 - Issues: #569
 - Anchors: `src/types/model.type.ts`, `src/models/experience.model.ts`, `src/models/certificate.model.ts`, `src/pages/dashboard/PageExperience.vue`, `src/pages/dashboard/PageEducation.vue`, `src/pages/dashboard/PageProject.vue`, `src/pages/dashboard/PageCertificate.vue`, `src/services/base.ts`, `src/components/veevalidate/part/FrmPwd.vue`, `src/pages/auth/PageRegister.vue`, `src/pages/auth/PageResetPassword.vue`, `src/pages/dashboard/PageAccountSettings.vue`, `src/pages/public/PagePublicResume.vue`, `src/utilities/index.ts`, `src/pages/home/PageHome.vue`
-- Last verified: 12b45f5
+- Last verified: 2644d60
 
 ## Goal
 Five small findings from the 2026-12-12 QC pass. None blocks a workflow,
@@ -36,8 +36,12 @@ saved without noticing, English Joi text in a Vietnamese toast, a doubled
 2. **Validation-detail lines in the error toast** (Q4). The first line (the
    server's message, `api-error-feedback.md` rule 7) is unchanged. Each
    `error.details` entry `{ field, message }` (or legacy `errors`
-   `{ <field>: message }`) becomes one line built from the field name, never
-   from the server's `message`:
+   `{ <field>: message }`) becomes one line. (#580) When the error code is
+   user-facing (same list as the first line) and the entry's `message` is non-empty and doesn't start with `"`, it is the API's own
+   translated text (`translateJoiDetail`) → `- ` + that message as is (e.g.
+   `- Email không đúng định dạng email`). Otherwise (empty, or raw Joi
+   English like `"endDate" must be a number`) the line is built from the
+   field name:
    - the field's last path segment (`items.3.company` → `company`) has an
      i18n key `field.<segment>` → `- ` + `t('error.invalidField', { label:
      t('field.<segment>') })`: VI `{label}: giá trị không hợp lệ`, EN
@@ -87,12 +91,14 @@ saved without noticing, English Joi text in a Vietnamese toast, a doubled
   Certificate with "no expiration" and empty End date → both 2xx; then
   delete them. Cite status codes in the evidence note.
 - (#2) `npx vitest run src/services/base.spec.ts`: a 400 with `details:
-  [{ field: 'items.3.company', message: 'Bắt buộc' }]` toasts `Dữ liệu
-  không hợp lệ\n- Công ty: giá trị không hợp lệ` (vi); with `details: [{
+  [{ field: 'items.3.company', message: 'Công ty là bắt buộc' }]` toasts
+  `Dữ liệu không hợp lệ\n- Công ty là bắt buộc` (vi, #580); with `field:
+  'email', message: '"email" must be a valid string'` → `- Email: giá trị
+  không hợp lệ`; with `details: [{
   field: 'endDate', message: '"endDate" must be a number' }]` the toast
   contains `Ngày kết thúc: giá trị không hợp lệ` and not `must be`; with
   `field: 'zzz'` it contains `- Giá trị không hợp lệ`; legacy `errors: {
-  company: 'Bắt buộc' }` → `- Công ty: giá trị không hợp lệ`.
+  company: 'Công ty là bắt buộc' }` → `- Công ty là bắt buộc`.
 - (#3) A spec mounting `PageRegister.vue` finds the `repassword` input with
   placeholder `Vui lòng nhập lại mật khẩu` (vi) / `Re-enter your password`
   (en); the `password` input keeps `Vui lòng nhập mật khẩu` (vi). Live: no
@@ -128,7 +134,7 @@ saved without noticing, English Joi text in a Vietnamese toast, a doubled
 - Backend changes. **Follow-up for operator/implementer (do not block):**
   file a datvt243/resume-nodejs-api issue to accept `endDate >= startDate`
   (one-month entries) — Q3.
-- Translating server `details[].message` (they are now ignored).
+- Translating server `details[].message` (translated ones are shown as is, raw Joi ones are replaced — #580).
 - The salary anywhere other than the Home card; General information labels.
 - Placeholders of fields other than confirm-password.
 
@@ -154,4 +160,5 @@ saved without noticing, English Joi text in a Vietnamese toast, a doubled
 |---|---|---|---|
 | 2026-12-14 | Draft spec, 6 open questions | #569 | - |
 | 2026-12-14 | Operator answers Q1–Q6 folded in (Behavior 1–6, AC) | #569 round 2 | - |
+| 2026-12-27 | Behavior 2: show the API-translated detail message; field-label line only for empty/raw-Joi messages; `field.email` key added | #580, operator chose "server msg unless raw" | issue-580-error-toast-reason |
 | 2026-12-25 | Behavior 1a: End-after-Start by calendar month, same month rejected | #584, operator: same month disallowed | issue-584-same-month-entry |

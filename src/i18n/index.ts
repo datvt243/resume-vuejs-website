@@ -192,6 +192,7 @@ const vi = {
     },
     field: {
         startDate: 'Ngày bắt đầu',
+        email: 'Email',
         endDate: 'Ngày kết thúc',
         description: 'Mô tả',
         isWorking: 'Đang làm việc tại đây',
@@ -809,6 +810,7 @@ const en: typeof vi = {
     },
     field: {
         startDate: 'Start date',
+        email: 'Email',
         endDate: 'End date',
         description: 'Description',
         isWorking: 'I currently work here',

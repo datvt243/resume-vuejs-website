@@ -7,10 +7,10 @@ vi.mock('@/stores/auth', () => ({ authStore: () => ({ logOut }) }))
 import { handleBase } from './base'
 import { t } from '@/i18n'
 
-const LEGACY = { success: false, message: 'Dữ liệu không hợp lệ', errors: { company: 'Bắt buộc' } }
+const LEGACY = { success: false, message: 'Dữ liệu không hợp lệ', errors: { company: 'Công ty là bắt buộc' } }
 const NEW = {
     success: false,
-    error: { code: 'VALIDATION_ERROR', message: 'Dữ liệu không hợp lệ', details: [{ field: 'items.3.company', message: 'Bắt buộc' }] },
+    error: { code: 'VALIDATION_ERROR', message: 'Dữ liệu không hợp lệ', details: [{ field: 'items.3.company', message: 'Công ty là bắt buộc' }] },
 }
 
 const run = async () => {
@@ -32,7 +32,7 @@ describe('handleBase', () => {
     ])('shows message + field errors from the %s error body', async (_, body) => {
         axiosMock.mockRejectedValue(body)
         const { toast, callback } = await run()
-        expect(toast).toHaveBeenCalledWith({ message: 'Dữ liệu không hợp lệ\n- Công ty: giá trị không hợp lệ ', bg: 'danger' })
+        expect(toast).toHaveBeenCalledWith({ message: 'Dữ liệu không hợp lệ\n- Công ty là bắt buộc ', bg: 'danger' })
         expect(callback).not.toHaveBeenCalled()
         expect(logOut).not.toHaveBeenCalled()
     })
@@ -113,7 +113,7 @@ describe('handleBase', () => {
 
         axiosMock.mockRejectedValueOnce(NEW)
         await handleBase({ method: 'post', url: 'project/create' }, { toast, onError: () => false }, vi.fn())
-        expect(toast).toHaveBeenCalledWith({ message: 'Dữ liệu không hợp lệ\n- Công ty: giá trị không hợp lệ ', bg: 'danger' })
+        expect(toast).toHaveBeenCalledWith({ message: 'Dữ liệu không hợp lệ\n- Công ty là bắt buộc ', bg: 'danger' })
     })
 
     it('never echoes the raw Joi detail text: field label when known, generic line otherwise (#569)', async () => {
@@ -131,5 +131,25 @@ describe('handleBase', () => {
         axiosMock.mockRejectedValueOnce(detail('description.en', '"description.en" must be a string'))
         await handleBase({ method: 'post', url: 'experience/create' }, { toast }, vi.fn())
         expect(toast).toHaveBeenLastCalledWith({ message: 'Dữ liệu không hợp lệ\n- Mô tả: giá trị không hợp lệ ', bg: 'danger' })
+    })
+
+    it('shows the API-translated detail as is, falling back only for raw Joi text (#580)', async () => {
+        const detail = (field: string, message: string) => ({ ...NEW, error: { ...NEW.error, details: [{ field, message }] } })
+        const toast = vi.fn()
+        axiosMock.mockRejectedValueOnce(detail('email', 'Email không đúng định dạng email'))
+        await handleBase({ method: 'put', url: 'candidate/update' }, { toast }, vi.fn())
+        expect(toast).toHaveBeenLastCalledWith({ message: 'Dữ liệu không hợp lệ\n- Email không đúng định dạng email ', bg: 'danger' })
+
+        axiosMock.mockRejectedValueOnce(detail('email', '"email" must be a valid string'))
+        await handleBase({ method: 'put', url: 'candidate/update' }, { toast }, vi.fn())
+        expect(toast).toHaveBeenLastCalledWith({ message: 'Dữ liệu không hợp lệ\n- Email: giá trị không hợp lệ ', bg: 'danger' })
+
+        axiosMock.mockRejectedValueOnce({ error: { code: 'INTERNAL_ERROR', message: 'boom', details: [{ field: 'company', message: 'Mongo E11000 dup key' }] } })
+        await handleBase({ method: 'put', url: 'experience/update' }, { toast }, vi.fn())
+        expect(toast.mock.lastCall?.[0].message).not.toContain('Mongo')
+
+        axiosMock.mockRejectedValueOnce(detail('company', ''))
+        await handleBase({ method: 'put', url: 'experience/update' }, { toast }, vi.fn())
+        expect(toast).toHaveBeenLastCalledWith({ message: 'Dữ liệu không hợp lệ\n- Công ty: giá trị không hợp lệ ', bg: 'danger' })
     })
 })

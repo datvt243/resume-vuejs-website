@@ -55,3 +55,50 @@ describe('App logout (#568)', () => {
         expect(wrapper.text()).toContain('login')
     })
 })
+
+describe('App logout on a public page (#581)', () => {
+    const setup = async () => {
+        localStorage.setItem('user', JSON.stringify({ email: 'qa@example.com' }))
+        setActivePinia(createPinia())
+        const auth = authStore()
+        auth.setTokens({ token: 'at', tokenRefresh: 'rt' })
+        const load = vi.fn()
+        const Resume = defineComponent({ setup: () => (onBeforeMount(load), () => h('p', 'resume')) })
+        const Login = defineComponent({ render: () => h('p', 'login') })
+        const router = createRouter({
+            history: createMemoryHistory(),
+            routes: [
+                { path: '/resume/:slug', component: Resume },
+                { path: '/login', component: Login },
+            ],
+        })
+        router.push('/resume/qa')
+        await router.isReady()
+        const wrapper = mount(App, { global: { plugins: [router], components: { RouterView } } })
+        await flushPromises()
+        expect(load).toHaveBeenCalledTimes(1)
+        expect(wrapper.findComponent({ name: 'LayoutDefault' }).exists()).toBe(true)
+        return { auth, load, router, wrapper }
+    }
+
+    it('does not re-run the page load before going to /login', async () => {
+        const { auth, load, router, wrapper } = await setup()
+        await auth.logOut({ router })
+        await flushPromises()
+        expect(load).toHaveBeenCalledTimes(1)
+        expect(router.currentRoute.value.path).toBe('/login')
+        expect(wrapper.findComponent({ name: 'LayoutAuth' }).exists()).toBe(true)
+        expect(wrapper.text()).toContain('login')
+    })
+
+    it('keeps the page mounted on a forced logout, swapping the layout on the next navigation', async () => {
+        const { auth, load, router, wrapper } = await setup()
+        await auth.logOut()
+        await flushPromises()
+        expect(load).toHaveBeenCalledTimes(1)
+        expect(wrapper.text()).toContain('resume')
+        await router.push('/login')
+        await flushPromises()
+        expect(wrapper.findComponent({ name: 'LayoutAuth' }).exists()).toBe(true)
+    })
+})

@@ -75,7 +75,6 @@ flowchart TD
 | Node | State | Notes |
 |---|---|---|
 | `issue-122-ai-cv-suggestions-pending` | PENDING | Operator (2026-10-05): "#122 chuyển status thành PENDING". Deliberately deferred, not started — waiting on an owner decision: shared app AI key vs BYOK (BYOK needs new two-way encryption on the backend; only `bcrypt` exists today) + a consent checkbox for sending CV data out. Checked: no branch/PR/evidence for #122; backend `origin/staging` (`f05930a`) has no AI-provider code. Partly overlapped by #159's non-AI JD keyword match. GitHub label `status: pending` applied. Evidence: `evidence/implementer/2026-10-05-issue-122-158-status-rows.md`. |
-| `issue-531-preview-empty-notice` | SEALED | 2026-11-29 — archived, see dev-loop-archive.md. Evidence: `evidence/verifier/2026-11-29/issue-531-preview-empty-notice-seal.md` |
 | `issue-532-mobile-touch-targets` | SEALED | 2026-11-30 — archived, see dev-loop-archive.md. Evidence: `evidence/verifier/2026-11-30/issue-532-mobile-touch-targets-seal.md` |
 | `issue-528-form-submit` | SEALED | 2026-12-06 — archived, see dev-loop-archive.md. Evidence: `evidence/verifier/2026-12-06/issue-528-form-submit-seal.md` |
 | `issue-529-login-inline-error` | SEALED | 2026-12-06 — archived, see dev-loop-archive.md. Evidence: `evidence/verifier/2026-12-06/issue-529-login-inline-error-seal.md` |
@@ -95,3 +94,4 @@ flowchart TD
 | `issue-576-import-ongoing-enddate` | SEALED | 2026-12-25 — archived, see dev-loop-archive.md. Evidence: `evidence/verifier/2026-12-25/issue-576-import-ongoing-enddate-seal.md` |
 | `issue-566-download-profile-label` | SEALED | 2026-12-27 — archived, see dev-loop-archive.md. Evidence: `evidence/verifier/2026-12-27/issue-566-download-profile-label-seal.md` |
 | `issue-580-error-toast-reason` | SEALED | 2026-12-27 — archived, see dev-loop-archive.md. Evidence: `evidence/verifier/2026-12-27/issue-580-error-toast-reason-seal.md` |
+| `issue-581-logout-public-page` | SEALED | 2026-12-28 — archived, see dev-loop-archive.md. Evidence: `evidence/verifier/2026-12-28/issue-581-logout-public-page-seal.md` |

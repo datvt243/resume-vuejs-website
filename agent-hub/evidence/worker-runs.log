@@ -62,3 +62,4 @@
 2026-12-27T13:32:37Z role=verifier outcome=SEAL node=issue-566-download-profile-label rerun=none spawn=resumed hub_bytes_before=103531 hub_bytes_after=103549
 2026-12-27T14:11:12Z role=verifier outcome=REOPEN node=issue-580-error-toast-reason rerun=none spawn=fresh hub_bytes_before=103549 hub_bytes_after=104017
 2026-12-27T14:11:51Z role=verifier outcome=SEAL node=issue-580-error-toast-reason rerun=none spawn=resumed hub_bytes_before=103549 hub_bytes_after=103551
+2026-12-28T12:03:06Z role=verifier outcome=SEAL node=issue-581-logout-public-page rerun=none spawn=fresh hub_bytes_before=103551 hub_bytes_after=103547

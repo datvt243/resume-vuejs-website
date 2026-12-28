@@ -24,7 +24,7 @@ const refSpinner = inject('spinner')
 const refToast = inject('toast')
 
 const store = authStore()
-// also runs when login itself flips isAuthenticated (the layout swap remounts this page), so honor ?redirect= here too
+// honor ?redirect= when this page mounts already signed in
 if (store.isAuthenticated) {
     router?.push(safeRedirect(route.query.redirect))
 }

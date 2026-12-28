@@ -121,7 +121,6 @@ async function handleUpdate(values) {
 
     if (isDuplicating.value) {
         data._id = null
-        isDuplicating.value = false
     }
 
     await updateDoc(data, res => {

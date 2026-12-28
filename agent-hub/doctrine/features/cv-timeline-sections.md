@@ -1,7 +1,7 @@
 # Timeline sections: Experience, Education, Project
 
 - Status: verified — confirmed by operator 2026-11-07, see `evidence/analyst/2026-11-07/cv-timeline-sections-spec.md`
-- Last verified: 1b5dc3b
+- Last verified: 18feb3e
 - Source: backfill from code
 - Issues: #57, #60, #400, #401, #402, #406, #442, #443, #444, #445, #446, #410, #559, datvt243/resume-nodejs-api#413, datvt243/resume-nodejs-api#414, datvt243/resume-nodejs-api#361
 - Anchors: `src/pages/dashboard/PageExperience.vue`, `src/pages/dashboard/PageEducation.vue`, `src/pages/dashboard/PageProject.vue`, `src/components/experience/ExperienceItem.vue`, `src/components/education/EducationItem.vue`, `src/components/project/ProjectItem.vue`, `src/components/global/ItemActions.vue`, `src/models/experience.model.ts`, `src/models/education.model.ts`, `src/models/project.model.ts`, `src/composables/useManualOrder.ts`, `src/composables/useFormLang.ts`, `src/composables/useCandidate.ts`, `src/composables/useDocument.ts`, `src/lib/swal.lib.js`, `src/components/cv/CvResumeLayout.vue`, `src/pages/dashboard/PagePreview.vue`, `src/utilities/jsonResume.ts`, `src/services/base.ts`

@@ -1,6 +1,7 @@
 # Simple list sections: Award, Certificate, Reference
 
 - Status: verified — confirmed by operator 2026-11-07, see `evidence/analyst/2026-11-07/cv-simple-sections-spec.md`
+- Last verified: 18feb3e
 - Source: backfill from code
 - Issues: #60, #446, #447, datvt243/resume-nodejs-api#414
 - Anchors: `src/pages/dashboard/PageAward.vue`, `src/pages/dashboard/PageCertificate.vue`, `src/pages/dashboard/PageReference.vue`, `src/models/award.model.ts`, `src/models/certificate.model.ts`, `src/models/reference.model.ts`, `src/components/global/ItemActions.vue`, `src/components/table/TableDefault.vue`, `src/composables/useDocument.ts`

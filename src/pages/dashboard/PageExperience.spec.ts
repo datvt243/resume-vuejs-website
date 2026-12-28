@@ -25,8 +25,8 @@ const stubs = {
     ListTransition: { template: '<ul><slot /></ul>' },
     ExperienceItem: {
         props: ['modelValue'],
-        emits: ['onEdit', 'onView'],
-        template: '<div><i class="exp" @click="$emit(\'onEdit\', modelValue)" /><i class="view" @click="$emit(\'onView\', modelValue)" /></div>',
+        emits: ['onEdit', 'onView', 'onDuplicate'],
+        template: '<div><i class="exp" @click="$emit(\'onEdit\', modelValue)" /><i class="view" @click="$emit(\'onView\', modelValue)" /><i class="dup" @click="$emit(\'onDuplicate\', modelValue)" /></div>',
     },
     Modal: { props: ['title'], template: '<div><h2>{{ title }}</h2><slot /><slot name="footer" /></div>', methods: { show() {}, hide() {} } },
     VeeForm: { props: ['fields', 'document', 'submitFn'], template: '<div />', methods: { reset() {} } },
@@ -110,6 +110,18 @@ describe('PageExperience — experience or career break', () => {
         const w = mount(PageExperience, { global: { stubs, plugins: [i18n] } })
         await w.findComponent(VeeForm).props('submitFn')({ _id: 'e1', startDate: 1641038400000, endDate: null, isCurrent: true })
         expect(updateDoc.mock.calls[0][0]).not.toHaveProperty('endDate')
+    })
+})
+
+describe('PageExperience — #583 retrying a failed duplicate', () => {
+    it('still creates a new entry (POST, no _id) on the second save after the first failed', async () => {
+        const w = mountPage()
+        updateDoc.mockClear() // mock never calls the success callback = the save failed
+        await w.find('.dup').trigger('click')
+        const submit = w.findComponent(VeeForm).props('submitFn')
+        await submit({ _id: 'e2', isCareerBreak: true, careerBreakType: 'travel', startDate: 1641038400000, endDate: 1657022400000 })
+        await submit({ _id: 'e2', isCareerBreak: true, careerBreakType: 'travel', startDate: 1641038400000, endDate: 1657022400000 })
+        expect(updateDoc.mock.calls.map(c => c[0]._id)).toEqual([null, null])
     })
 })
 

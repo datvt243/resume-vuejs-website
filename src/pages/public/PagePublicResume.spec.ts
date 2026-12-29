@@ -159,4 +159,31 @@ describe('PagePublicResume — slug change in the same tab', () => {
         expect(wrapper.find('.cv-introduction').exists()).toBe(false)
         expect(wrapper.find('.no-data').exists()).toBe(true)
     })
+
+    it.each([
+        ['succeeds', { success: true, data: { firstName: 'alice', introduction: 'api/me/alice' } }],
+        ['fails', { success: false }],
+    ])('ignores a slow earlier slug that %s after the new one loaded (#582)', async (_, lateAlice) => {
+        let answerAlice: (_v: unknown) => void = () => {}
+        axiosMock.mockImplementation(({ method, customURL }) => {
+            if (method !== 'get') return Promise.resolve({})
+            if (customURL === 'api/me/alice') return new Promise((r) => (answerAlice = r))
+            return Promise.resolve({ success: true, data: { firstName: 'Bob', lastName: 'B', introduction: customURL } })
+        })
+        const router = createRouter({
+            history: createMemoryHistory(),
+            routes: [{ path: '/resume/:slug', name: 'public-resume', component: PagePublicResume }],
+        })
+        await router.push('/resume/alice')
+        const wrapper = mount({ template: '<RouterView />' }, { global: { plugins: [router], stubs: { NoData: { template: '<p class="no-data" />' } } } })
+        await router.push('/resume/bob')
+        await flushPromises()
+        expect(wrapper.find('.cv-introduction').text()).toBe('api/me/bob')
+
+        answerAlice(lateAlice)
+        await flushPromises()
+        expect(wrapper.find('.cv-introduction').text()).toBe('api/me/bob')
+        expect(wrapper.find('.no-data').exists()).toBe(false)
+        expect(document.title).toBe('Bob B · Resume')
+    })
 })

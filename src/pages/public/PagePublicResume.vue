@@ -57,6 +57,9 @@ const data = ref(null)
 const theme = computed(() => resolveTheme(route.query.theme))
 const lang = computed(() => resolveCvLang(route.query.lang))
 
+// bumped per load: a slow response for a slug the user already left must not overwrite the newer one
+let latestLoad = 0
+
 // watched, not onMounted: the router reuses this component when only the slug changes
 watch(() => route.params.slug, load, { immediate: true })
 
@@ -66,6 +69,7 @@ function showNotFound(identifier) {
 }
 
 async function load(identifier) {
+    const loadId = ++latestLoad
     loading.value = true
     notFound.value = false
     data.value = null
@@ -84,6 +88,7 @@ async function load(identifier) {
                 ...(lang.value === 'en' ? { lang: 'en' } : {}),
             },
         })
+        if (loadId !== latestLoad) return
         if (!res?.success || !res?.data) {
             showNotFound(identifier)
             return
@@ -103,9 +108,9 @@ async function load(identifier) {
             _axios({ method: 'post', customURL: `api/me/${identifier}/visit`, data: { referrer: document.referrer } }).catch(() => {})
         }
     } catch {
-        showNotFound(identifier)
+        if (loadId === latestLoad) showNotFound(identifier)
     } finally {
-        loading.value = false
+        if (loadId === latestLoad) loading.value = false
     }
 }
 </script>

@@ -46,12 +46,12 @@
 2026-12-06T04:49:56Z role=verifier outcome=REOPEN node=issue-534-ui-copy-consistency rerun=none spawn=fresh hub_bytes_before=103172 hub_bytes_after=103529
 2026-12-06T04:52:06Z role=verifier outcome=SEAL node=issue-534-ui-copy-consistency rerun=none spawn=resumed hub_bytes_before=103172 hub_bytes_after=103142
 2026-12-07T00:00:00Z role=verifier outcome=SEAL node=issue-535-dashboard-landing rerun=none spawn=fresh hub_bytes_before=103142 hub_bytes_after=103126
-2026-12-07T00:00:00Z role=verifier outcome=SEAL node=issue-537-ux-polish rerun=none spawn=fresh hub_bytes_before=103482 hub_bytes_after=  103090
+2026-12-07T00:00:00Z role=verifier outcome=SEAL node=issue-537-ux-polish rerun=none spawn=fresh hub_bytes_before=103482 hub_bytes_after=103090
 2026-12-08T03:53:18Z role=verifier outcome=SEAL node=issue-559-experience-view-copy rerun=none spawn=fresh hub_bytes_before=103090 hub_bytes_after=103078
 2026-12-08T05:30:41Z role=verifier outcome=SEAL node=issue-561-experience-view-copy-fixes rerun=none spawn=fresh hub_bytes_before=103629 hub_bytes_after=103078
 2026-12-12T17:15:48Z role=verifier outcome=SEAL node=issue-565-current-entry-enddate rerun=none spawn=fresh hub_bytes_before=103078 hub_bytes_after=103603
 2026-12-13T14:33:52Z role=verifier outcome=SEAL node=issue-567-cv-preview-public rerun=none spawn=fresh hub_bytes_before=103603 hub_bytes_after=103599
-2026-12-14T12:20:58Z role=verifier outcome=SEAL node=issue-568-logout-requests rerun=none spawn=fresh hub_bytes_before=103599 hub_bytes_after=  103765
+2026-12-14T12:20:58Z role=verifier outcome=SEAL node=issue-568-logout-requests rerun=none spawn=fresh hub_bytes_before=103599 hub_bytes_after=103765
 2026-12-14T12:45:21Z role=verifier outcome=REOPEN node=issue-569-ux-polish rerun=none spawn=fresh hub_bytes_before=103595 hub_bytes_after=104014
 2026-12-14T13:01:18Z role=verifier outcome=SEAL node=issue-569-ux-polish rerun=none spawn=resumed hub_bytes_before=103595 hub_bytes_after=103557
 2026-12-25T13:06:51Z role=verifier outcome=SEAL node=issue-577-month-picker-rollover rerun=none spawn=fresh hub_bytes_before=103557 hub_bytes_after=103545
@@ -65,3 +65,4 @@
 2026-12-28T12:03:06Z role=verifier outcome=SEAL node=issue-581-logout-public-page rerun=none spawn=fresh hub_bytes_before=103551 hub_bytes_after=103547
 2026-12-28T12:43:50Z role=verifier outcome=REOPEN node=issue-583-retrying-failed-duplicate rerun=none spawn=fresh hub_bytes_before=103547 hub_bytes_after=103766
 2026-12-28T12:44:53Z role=verifier outcome=SEAL node=issue-583-retrying-failed-duplicate rerun=none spawn=resumed hub_bytes_before=103547 hub_bytes_after=103557
+2026-12-29T12:30:02Z role=verifier outcome=SEAL node=issue-582-public-cv-switching rerun=none spawn=fresh hub_bytes_before=103557 hub_bytes_after=103573

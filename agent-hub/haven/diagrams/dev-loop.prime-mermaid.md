@@ -75,7 +75,6 @@ flowchart TD
 | Node | State | Notes |
 |---|---|---|
 | `issue-122-ai-cv-suggestions-pending` | PENDING | Operator (2026-10-05): "#122 chuyển status thành PENDING". Deliberately deferred, not started — waiting on an owner decision: shared app AI key vs BYOK (BYOK needs new two-way encryption on the backend; only `bcrypt` exists today) + a consent checkbox for sending CV data out. Checked: no branch/PR/evidence for #122; backend `origin/staging` (`f05930a`) has no AI-provider code. Partly overlapped by #159's non-AI JD keyword match. GitHub label `status: pending` applied. Evidence: `evidence/implementer/2026-10-05-issue-122-158-status-rows.md`. |
-| `issue-528-form-submit` | SEALED | 2026-12-06 — archived, see dev-loop-archive.md. Evidence: `evidence/verifier/2026-12-06/issue-528-form-submit-seal.md` |
 | `issue-529-login-inline-error` | SEALED | 2026-12-06 — archived, see dev-loop-archive.md. Evidence: `evidence/verifier/2026-12-06/issue-529-login-inline-error-seal.md` |
 | `issue-533-page-title-focus` | SEALED | 2026-12-06 — archived, see dev-loop-archive.md. Evidence: `evidence/verifier/2026-12-06/issue-533-page-title-focus-seal.md` |
 | `issue-534-ui-copy-consistency` | SEALED | 2026-12-06 — archived, see dev-loop-archive.md. Evidence: evidence/verifier/2026-12-06/issue-534-ui-copy-consistency-seal.md |
@@ -95,3 +94,4 @@ flowchart TD
 | `issue-580-error-toast-reason` | SEALED | 2026-12-27 — archived, see dev-loop-archive.md. Evidence: `evidence/verifier/2026-12-27/issue-580-error-toast-reason-seal.md` |
 | `issue-581-logout-public-page` | SEALED | 2026-12-28 — archived, see dev-loop-archive.md. Evidence: `evidence/verifier/2026-12-28/issue-581-logout-public-page-seal.md` |
 | `issue-583-retrying-failed-duplicate` | SEALED | 2026-12-28 — archived, see dev-loop-archive.md. Evidence: `evidence/verifier/2026-12-28/issue-583-retrying-failed-duplicate-seal.md` |
+| `issue-582-public-cv-switching` | SEALED | 2026-12-29 — archived, see dev-loop-archive.md. Evidence: `evidence/verifier/2026-12-29/issue-582-public-cv-switching-seal.md` |

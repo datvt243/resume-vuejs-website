@@ -126,7 +126,7 @@ function certDateRange(item) {
                 <span v-if="data.address"> · {{ data.address }}</span>
                 <span v-if="data.email"> · {{ data.email }}</span>
             </p>
-            <div v-if="data.introduction" class="cv-introduction" v-html="sanitizeHtml(text(data.introduction))"></div>
+            <div v-if="data.introduction" class="cv-introduction cv-rich" v-html="sanitizeHtml(text(data.introduction))"></div>
         </header>
 
         <section v-if="generalInformation.career || generalInformation.careerGoal" class="cv-section">
@@ -147,7 +147,7 @@ function certDateRange(item) {
                 </li>
                 <li v-if="generalInformation.workLocation"><strong>{{ t.workLocation }}:</strong> {{ generalInformation.workLocation }}</li>
             </ul>
-            <div v-if="generalInformation.careerGoal" class="cv-paragraph" v-html="sanitizeHtml(text(generalInformation.careerGoal))"></div>
+            <div v-if="generalInformation.careerGoal" class="cv-paragraph cv-rich" v-html="sanitizeHtml(text(generalInformation.careerGoal))"></div>
         </section>
 
         <section v-if="skillRows.length" class="cv-section">
@@ -165,7 +165,7 @@ function certDateRange(item) {
                     <span class="cv-item-date">{{ dateRange(edu) }}</span>
                 </div>
                 <p v-if="text(edu.major)" class="cv-item-sub">{{ text(edu.major) }}</p>
-                <div v-if="edu.description" class="cv-item-desc" v-html="sanitizeHtml(text(edu.description))"></div>
+                <div v-if="edu.description" class="cv-item-desc cv-rich" v-html="sanitizeHtml(text(edu.description))"></div>
             </div>
         </section>
 
@@ -177,7 +177,7 @@ function certDateRange(item) {
                     <span class="cv-item-date">{{ dateRange(exp) }}</span>
                 </div>
                 <p v-if="exp.position" class="cv-item-sub">{{ exp.position }}</p>
-                <div v-if="exp.description" class="cv-item-desc" v-html="sanitizeHtml(text(exp.description))"></div>
+                <div v-if="exp.description" class="cv-item-desc cv-rich" v-html="sanitizeHtml(text(exp.description))"></div>
             </div>
         </section>
 
@@ -197,7 +197,7 @@ function certDateRange(item) {
                     <a v-if="isWebUrl(pj.link)" :href="pj.link" target="_blank" rel="noopener noreferrer">{{ pj.link }}</a>
                     <template v-else>{{ pj.link }}</template>
                 </p>
-                <div v-if="pj.description" class="cv-item-desc" v-html="sanitizeHtml(text(pj.description))"></div>
+                <div v-if="pj.description" class="cv-item-desc cv-rich" v-html="sanitizeHtml(text(pj.description))"></div>
             </div>
         </section>
 
@@ -209,7 +209,7 @@ function certDateRange(item) {
                     <span class="cv-item-date">{{ formatDate(aw.issueDate, 'MM/YYYY') }}</span>
                 </div>
                 <p v-if="aw.organization" class="cv-item-sub">{{ aw.organization }}</p>
-                <div v-if="aw.description" class="cv-item-desc" v-html="sanitizeHtml(text(aw.description))"></div>
+                <div v-if="aw.description" class="cv-item-desc cv-rich" v-html="sanitizeHtml(text(aw.description))"></div>
             </div>
         </section>
 
@@ -221,7 +221,7 @@ function certDateRange(item) {
                     <span class="cv-item-date">{{ certDateRange(ce) }}</span>
                 </div>
                 <p v-if="ce.organization" class="cv-item-sub">{{ ce.organization }}</p>
-                <div v-if="ce.description" class="cv-item-desc" v-html="sanitizeHtml(text(ce.description))"></div>
+                <div v-if="ce.description" class="cv-item-desc cv-rich" v-html="sanitizeHtml(text(ce.description))"></div>
             </div>
         </section>
 
@@ -325,11 +325,11 @@ function certDateRange(item) {
     text-decoration: underline;
 }
 /* Tailwind preflight strips list markers from the CKEditor HTML */
-.cv-item-desc :deep(ul) {
+.cv-rich :deep(ul) {
     list-style: disc;
     padding-left: 1.25rem;
 }
-.cv-item-desc :deep(ol) {
+.cv-rich :deep(ol) {
     list-style: decimal;
     padding-left: 1.25rem;
 }

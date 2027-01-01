@@ -2,7 +2,7 @@
 
 - Status: verified — confirmed by operator 2026-11-07, see `evidence/analyst/2026-11-07/public-resume-spec.md`
 - Source: backfill from code
-- Last verified: 4c5315a
+- Last verified: 74987d8
 - Issues: #56, #116, #117, #119, #182, #440, #442, #453, datvt243/resume-nodejs-api#399, datvt243/resume-nodejs-api#413
 - Anchors: `src/pages/public/PagePublicResume.vue`, `src/components/cv/CvResumeLayout.vue`, `src/routers/index.ts`, `src/composables/useCvTheme.ts`, `src/composables/useCvLang.ts`
 

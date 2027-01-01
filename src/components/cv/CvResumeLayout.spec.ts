@@ -31,6 +31,11 @@ describe('CvResumeLayout', () => {
         expect(html).not.toContain('&lt;p&gt;')
     })
 
+    it('gives every rich-text block the list-styling class (#585)', () => {
+        const wrapper = mount(CvResumeLayout, { props: { data } })
+        expect(wrapper.findAll('.cv-rich').map(el => el.classes()[0]).sort()).toEqual(['cv-introduction', 'cv-item-desc', 'cv-item-desc', 'cv-item-desc', 'cv-item-desc', 'cv-item-desc', 'cv-paragraph'])
+    })
+
     it('strips scripts from descriptions', () => {
         const wrapper = mount(CvResumeLayout, { props: { data } })
         expect(wrapper.find('script').exists()).toBe(false)

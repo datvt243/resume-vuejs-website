@@ -66,3 +66,4 @@
 2026-12-28T12:43:50Z role=verifier outcome=REOPEN node=issue-583-retrying-failed-duplicate rerun=none spawn=fresh hub_bytes_before=103547 hub_bytes_after=103766
 2026-12-28T12:44:53Z role=verifier outcome=SEAL node=issue-583-retrying-failed-duplicate rerun=none spawn=resumed hub_bytes_before=103547 hub_bytes_after=103557
 2026-12-29T12:30:02Z role=verifier outcome=SEAL node=issue-582-public-cv-switching rerun=none spawn=fresh hub_bytes_before=103557 hub_bytes_after=103573
+2026-12-29T12:35:37Z role=verifier outcome=SEAL node=issue-585-cv-rich-text-bullets rerun=none spawn=fresh hub_bytes_before=103573 hub_bytes_after=103577
